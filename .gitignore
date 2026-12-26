@@ -1,0 +1,8 @@
+node_modules/
+desktop/node_modules/
+desktop/.webp-cache/
+desktop/.mobile-cache/
+desktop/app/
+desktop/release/
+assets/
+*.log

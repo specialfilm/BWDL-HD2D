@@ -1,0 +1,9 @@
+{
+  "id": "legacy-sample-map",
+  "name": "地图测试夹具",
+  "version": "2.0.0",
+  "author": "三国 HD-2D",
+  "game": 1,
+  "regions": ["japan"],
+  "description": "示范数据包：调整城名、位置和道路，新增五座中原城及七座边疆城。"
+}

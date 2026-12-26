@@ -1,0 +1,131 @@
+[
+  {
+    "name": "夷州",
+    "ruler": "夷州王索罗",
+    "like": 2,
+    "colors": {
+      "flag": "#168f8a",
+      "land": "#24aaa3"
+    }
+  },
+  {
+    "name": "单于庭",
+    "ruler": "匈奴王屠各",
+    "like": 1,
+    "colors": {
+      "flag": "#8754b8",
+      "land": "#9a67cb"
+    }
+  },
+  {
+    "name": "乌丸山",
+    "ruler": "乌丸王冒离",
+    "like": 1,
+    "colors": {
+      "flag": "#a34f2c",
+      "land": "#bd683d"
+    }
+  },
+  {
+    "name": "河湟",
+    "ruler": "羌王湟渠",
+    "like": 6,
+    "colors": {
+      "flag": "#2b8597",
+      "land": "#3a9fb0"
+    }
+  },
+  {
+    "name": "仇池",
+    "ruler": "氐王仇腾",
+    "like": 6,
+    "colors": {
+      "flag": "#a67a22",
+      "land": "#bf9633"
+    }
+  },
+  {
+    "name": "山越墟",
+    "ruler": "山岳王岚獠",
+    "like": 3,
+    "colors": {
+      "flag": "#9a5832",
+      "land": "#b97043"
+    }
+  },
+  {
+    "name": "滇池",
+    "ruler": "南蛮王峒戈",
+    "like": 4,
+    "colors": {
+      "flag": "#4f7f39",
+      "land": "#659b4b"
+    }
+  },
+  {
+    "name": "狗奴",
+    "ruler": "卑弥弓呼",
+    "like": 1,
+    "colors": {
+      "flag": "#77477c",
+      "land": "#965b9b"
+    }
+  },
+  {
+    "name": "邪马台",
+    "ruler": "卑弥彦",
+    "like": 3,
+    "colors": {
+      "flag": "#a23c4b",
+      "land": "#c25766"
+    }
+  },
+  {
+    "name": "筑紫",
+    "ruler": "难升米",
+    "like": 4,
+    "colors": {
+      "flag": "#315f9d",
+      "land": "#4b7fbd"
+    }
+  },
+  {
+    "name": "公孙氏",
+    "ruler": "公孙度",
+    "like": 0,
+    "colors": {
+      "flag": "#656c45",
+      "land": "#838d5c"
+    }
+  },
+  {
+    "name": "吕宋",
+    "ruler": "吉吉",
+    "like": 3,
+    "colors": {
+      "flag": "#e8a33d",
+      "land": "#f2c14e"
+    }
+  },
+  {
+    "name": "高句丽",
+    "ruler": "高句丽王故国川",
+    "like": 1,
+    "succession": [
+      "伊夷模"
+    ],
+    "colors": {
+      "flag": "#8e3a5f",
+      "land": "#a84f78"
+    }
+  },
+  {
+    "name": "琉球",
+    "ruler": "尚巴津",
+    "like": 0,
+    "colors": {
+      "flag": "#F59E0B",
+      "land": "#FCD34D"
+    }
+  }
+]

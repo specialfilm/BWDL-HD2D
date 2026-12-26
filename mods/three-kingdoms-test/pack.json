@@ -1,0 +1,11 @@
+{
+  "id": "three-kingdoms-test",
+  "name": "三国地图测试",
+  "version": "1.15",
+  "author": "HD-2D",
+  "game": 1,
+  "regions": [
+    "japan"
+  ],
+  "description": "边疆扩展基础上的三国地图、城池和道路测试包。"
+}

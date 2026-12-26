@@ -1,0 +1,1543 @@
+{
+  "add": [
+    {
+      "name": "夷州",
+      "seat": "夷州",
+      "lon": 120.8,
+      "lat": 23.6,
+      "tier": "county",
+      "like": 17,
+      "faction": "夷州",
+      "gold": 160,
+      "rice": 240,
+      "pop": 150,
+      "land": 20,
+      "industry": 35,
+      "disaster": 25,
+      "gov": 35,
+      "reserve": 100,
+      "treasure": 0,
+      "rice_rate": [
+        84,
+        68
+      ],
+      "facilities": {
+        "weapons": true,
+        "school": false,
+        "market": true,
+        "hospital": true
+      },
+      "shop": [
+        0,
+        1,
+        2,
+        3,
+        8,
+        9,
+        10,
+        11,
+        16,
+        17,
+        18,
+        19,
+        24,
+        25,
+        26,
+        27,
+        32
+      ],
+      "field_shop": [
+        0,
+        1,
+        2,
+        3,
+        8,
+        9,
+        10,
+        11,
+        16,
+        17,
+        18,
+        19,
+        24,
+        25,
+        26,
+        27
+      ],
+      "ai_shop": [
+        0,
+        1,
+        2,
+        3,
+        8,
+        9,
+        10,
+        11,
+        16,
+        17,
+        18,
+        19,
+        24,
+        25,
+        26,
+        27
+      ],
+      "calamity": "flood",
+      "ambience": [
+        "ocean"
+      ]
+    },
+    {
+      "name": "乌丸山",
+      "seat": "乌丸山",
+      "lon": 116.9777,
+      "lat": 45.4048,
+      "tier": "county",
+      "like": 1,
+      "faction": "乌丸山",
+      "gold": 180,
+      "rice": 270,
+      "pop": 200,
+      "land": 25,
+      "industry": 40,
+      "disaster": 30,
+      "gov": 40,
+      "reserve": 100,
+      "treasure": 0,
+      "rice_rate": [
+        0,
+        0
+      ],
+      "facilities": {
+        "weapons": true,
+        "school": false,
+        "market": false,
+        "hospital": true
+      },
+      "shop": [
+        0,
+        1,
+        2,
+        3,
+        8,
+        9,
+        10,
+        11,
+        16,
+        17,
+        18,
+        19,
+        24,
+        25,
+        26,
+        27
+      ],
+      "field_shop": [
+        0,
+        1,
+        2,
+        3,
+        8,
+        9,
+        10,
+        11,
+        16,
+        17,
+        18,
+        19,
+        24,
+        25,
+        26,
+        27
+      ],
+      "ai_shop": [
+        0,
+        1,
+        2,
+        3,
+        8,
+        9,
+        10,
+        11,
+        16,
+        17,
+        18,
+        19,
+        24,
+        25,
+        26,
+        27
+      ],
+      "calamity": "drought",
+      "ambience": [
+        "wind"
+      ],
+      "seasonal_latitude": 41.27
+    },
+    {
+      "name": "河湟",
+      "seat": "河湟",
+      "lon": 98.4989,
+      "lat": 41.0384,
+      "tier": "county",
+      "like": 6,
+      "faction": "河湟",
+      "gold": 170,
+      "rice": 250,
+      "pop": 140,
+      "land": 15,
+      "industry": 20,
+      "disaster": 40,
+      "gov": 45,
+      "reserve": 100,
+      "treasure": 0,
+      "rice_rate": [
+        0,
+        0
+      ],
+      "facilities": {
+        "weapons": true,
+        "school": false,
+        "market": false,
+        "hospital": true
+      },
+      "shop": [
+        0,
+        1,
+        2,
+        3,
+        8,
+        9,
+        10,
+        11,
+        16,
+        17,
+        18,
+        19,
+        24,
+        25,
+        26,
+        27
+      ],
+      "field_shop": [
+        0,
+        1,
+        2,
+        3,
+        9,
+        10,
+        11,
+        12,
+        17,
+        18,
+        19,
+        22,
+        25,
+        26,
+        27,
+        29
+      ],
+      "ai_shop": [
+        0,
+        1,
+        2,
+        3,
+        8,
+        9,
+        10,
+        11,
+        16,
+        17,
+        18,
+        19,
+        24,
+        25,
+        26,
+        27
+      ],
+      "calamity": "drought",
+      "ambience": [
+        "wind"
+      ],
+      "seasonal_latitude": 37.93
+    },
+    {
+      "name": "仇池",
+      "seat": "仇池",
+      "lon": 98.894269,
+      "lat": 33.975274,
+      "tier": "county",
+      "like": 9,
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.8,
+        "ground_fill": "seasonal"
+      },
+      "faction": "仇池",
+      "gold": 150,
+      "rice": 220,
+      "pop": 100,
+      "land": 15,
+      "industry": 15,
+      "disaster": 20,
+      "gov": 30,
+      "reserve": 100,
+      "treasure": 0,
+      "rice_rate": [
+        0,
+        0
+      ],
+      "facilities": {
+        "weapons": true,
+        "school": false,
+        "market": false,
+        "hospital": true
+      },
+      "shop": [
+        0,
+        1,
+        2,
+        3,
+        8,
+        9,
+        10,
+        11,
+        16,
+        17,
+        18,
+        19,
+        24,
+        25,
+        26,
+        27
+      ],
+      "field_shop": [
+        0,
+        1,
+        2,
+        3,
+        8,
+        9,
+        10,
+        11,
+        16,
+        17,
+        18,
+        19,
+        24,
+        25,
+        26,
+        27
+      ],
+      "ai_shop": [
+        0,
+        1,
+        2,
+        3,
+        8,
+        9,
+        10,
+        11,
+        16,
+        17,
+        18,
+        19,
+        24,
+        25,
+        26,
+        27
+      ],
+      "calamity": "drought",
+      "ambience": [
+        "valley"
+      ],
+      "seasonal_latitude": 36.62
+    },
+    {
+      "name": "山越墟",
+      "seat": "山越墟",
+      "lon": 116.6684,
+      "lat": 23.8686,
+      "tier": "county",
+      "like": 17,
+      "faction": "山越墟",
+      "gold": 140,
+      "rice": 210,
+      "pop": 110,
+      "land": 15,
+      "industry": 15,
+      "disaster": 20,
+      "gov": 25,
+      "reserve": 100,
+      "treasure": 0,
+      "rice_rate": [
+        0,
+        0
+      ],
+      "facilities": {
+        "weapons": true,
+        "school": false,
+        "market": false,
+        "hospital": true
+      },
+      "shop": [
+        0,
+        1,
+        2,
+        3,
+        8,
+        9,
+        10,
+        11,
+        16,
+        17,
+        18,
+        19,
+        24,
+        25,
+        26,
+        27,
+        33
+      ],
+      "field_shop": [
+        1,
+        2,
+        3,
+        4,
+        10,
+        11,
+        12,
+        13,
+        18,
+        19,
+        20,
+        21,
+        26,
+        27,
+        28,
+        29
+      ],
+      "ai_shop": [
+        0,
+        1,
+        2,
+        3,
+        8,
+        9,
+        10,
+        11,
+        16,
+        17,
+        18,
+        19,
+        24,
+        25,
+        26,
+        27
+      ],
+      "calamity": "flood",
+      "ambience": [
+        "valley"
+      ],
+      "seasonal_latitude": 23.13
+    },
+    {
+      "name": "滇池",
+      "seat": "滇池",
+      "lon": 101.5659,
+      "lat": 22.505,
+      "tier": "county",
+      "like": 28,
+      "faction": "滇池",
+      "gold": 170,
+      "rice": 250,
+      "pop": 150,
+      "land": 20,
+      "industry": 15,
+      "disaster": 35,
+      "gov": 35,
+      "reserve": 100,
+      "treasure": 0,
+      "rice_rate": [
+        77,
+        55
+      ],
+      "facilities": {
+        "weapons": true,
+        "school": false,
+        "market": true,
+        "hospital": true
+      },
+      "shop": [
+        0,
+        1,
+        2,
+        3,
+        8,
+        9,
+        10,
+        11,
+        16,
+        17,
+        18,
+        19,
+        24,
+        25,
+        26,
+        27,
+        35
+      ],
+      "field_shop": [
+        0,
+        1,
+        2,
+        3,
+        8,
+        9,
+        10,
+        11,
+        16,
+        17,
+        18,
+        19,
+        24,
+        25,
+        26,
+        27
+      ],
+      "ai_shop": [
+        0,
+        1,
+        2,
+        3,
+        8,
+        9,
+        10,
+        11,
+        16,
+        17,
+        18,
+        19,
+        24,
+        25,
+        26,
+        27
+      ],
+      "calamity": "drought",
+      "ambience": [
+        "stream"
+      ],
+      "seasonal_latitude": 25.12
+    },
+    {
+      "name": "单于庭",
+      "seat": "单于庭",
+      "lon": 106.9472,
+      "lat": 45.2,
+      "tier": "county",
+      "like": 5,
+      "faction": "单于庭",
+      "gold": 190,
+      "rice": 280,
+      "pop": 210,
+      "land": 30,
+      "industry": 35,
+      "disaster": 40,
+      "gov": 45,
+      "reserve": 100,
+      "treasure": 0,
+      "rice_rate": [
+        75,
+        86
+      ],
+      "facilities": {
+        "weapons": true,
+        "school": false,
+        "market": true,
+        "hospital": true
+      },
+      "shop": [
+        0,
+        1,
+        2,
+        3,
+        8,
+        9,
+        10,
+        11,
+        16,
+        17,
+        18,
+        19,
+        24,
+        25,
+        26,
+        27,
+        34
+      ],
+      "field_shop": [
+        0,
+        1,
+        2,
+        3,
+        8,
+        9,
+        10,
+        11,
+        16,
+        17,
+        18,
+        19,
+        24,
+        25,
+        26,
+        27
+      ],
+      "ai_shop": [
+        0,
+        1,
+        2,
+        3,
+        8,
+        9,
+        10,
+        11,
+        16,
+        17,
+        18,
+        19,
+        24,
+        25,
+        26,
+        27
+      ],
+      "calamity": "drought",
+      "ambience": [
+        "wind"
+      ],
+      "seasonal_latitude": 37.75
+    },
+    {
+      "name": "筑紫",
+      "seat": "筑紫",
+      "lon": 130.6,
+      "lat": 33.4,
+      "tier": "county",
+      "style": "japan",
+      "like": 5,
+      "faction": "筑紫",
+      "facilities": {
+        "weapons": true,
+        "school": true,
+        "market": true,
+        "hospital": true
+      },
+      "rice_rate": [
+        84,
+        68
+      ],
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.8,
+        "ground_fill": "seasonal"
+      },
+      "calamity": "flood",
+      "ambience": [
+        "ocean"
+      ]
+    },
+    {
+      "name": "邪马台",
+      "seat": "邪马台",
+      "lon": 135.66,
+      "lat": 34.02,
+      "tier": "major",
+      "style": "japan",
+      "like": 14,
+      "faction": "邪马台",
+      "facilities": {
+        "weapons": true,
+        "school": true,
+        "market": true,
+        "hospital": true
+      },
+      "rice_rate": [
+        84,
+        68
+      ],
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.2
+      },
+      "calamity": "flood",
+      "ambience": [
+        "ocean"
+      ]
+    },
+    {
+      "name": "乐浪",
+      "seat": "乐浪",
+      "lon": 126.5,
+      "lat": 38.2,
+      "tier": "county",
+      "style": "korea",
+      "like": 1,
+      "faction": "公孙度",
+      "facilities": {
+        "weapons": true,
+        "school": true,
+        "market": true,
+        "hospital": true
+      },
+      "rice_rate": [
+        84,
+        68
+      ],
+      "ambience": [
+        "ocean"
+      ]
+    },
+    {
+      "name": "带方",
+      "seat": "带方",
+      "lon": 126.86,
+      "lat": 34.92,
+      "tier": "county",
+      "style": "korea",
+      "like": 1,
+      "facilities": {
+        "weapons": true,
+        "school": true,
+        "market": true,
+        "hospital": true
+      },
+      "rice_rate": [
+        84,
+        68
+      ],
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.8,
+        "ground_fill": "seasonal"
+      },
+      "ambience": [
+        "ocean"
+      ],
+      "faction": "公孙度"
+    },
+    {
+      "name": "狗奴",
+      "seat": "狗奴",
+      "lon": 137.5,
+      "lat": 35.5,
+      "tier": "county",
+      "style": "japan",
+      "like": 10,
+      "faction": "狗奴",
+      "calamity": "flood",
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.8,
+        "ground_fill": "seasonal"
+      },
+      "facilities": {
+        "weapons": true,
+        "school": true,
+        "market": true,
+        "hospital": true
+      },
+      "rice_rate": [
+        84,
+        68
+      ],
+      "ambience": [
+        "ocean"
+      ]
+    },
+    {
+      "name": "吕宋",
+      "seat": "吕宋",
+      "lon": 112.1313,
+      "lat": 22.2569,
+      "tier": "county",
+      "like": 28,
+      "faction": "吕宋",
+      "gold": 150,
+      "rice": 220,
+      "pop": 120,
+      "land": 18,
+      "industry": 12,
+      "disaster": 30,
+      "gov": 30,
+      "reserve": 80,
+      "treasure": 0,
+      "rice_rate": [
+        75,
+        60
+      ],
+      "facilities": {
+        "weapons": true,
+        "school": false,
+        "market": true,
+        "hospital": true
+      },
+      "terrain": {
+        "flat_radius": 0.4,
+        "blend_radius": 0.2,
+        "clear_mountains": true
+      },
+      "ambience": [
+        "valley"
+      ],
+      "seasonal_latitude": 22.5
+    },
+    {
+      "name": "国内城",
+      "seat": "国内城",
+      "lon": 125.9396,
+      "lat": 42.8586,
+      "tier": "major",
+      "style": "korea",
+      "like": 0,
+      "faction": "高句丽",
+      "calamity": "snow",
+      "gold": 240,
+      "rice": 340,
+      "pop": 220,
+      "land": 22,
+      "industry": 25,
+      "disaster": 45,
+      "gov": 48,
+      "reserve": 100,
+      "treasure": 0,
+      "rice_rate": [
+        75,
+        80
+      ],
+      "facilities": {
+        "weapons": true,
+        "school": true,
+        "market": true,
+        "hospital": true
+      },
+      "shop": [
+        0,
+        1,
+        2,
+        3,
+        8,
+        9,
+        10,
+        15,
+        17,
+        18,
+        19,
+        20,
+        24,
+        25,
+        26,
+        27
+      ],
+      "field_shop": [
+        1,
+        2,
+        3,
+        4,
+        10,
+        11,
+        12,
+        13,
+        18,
+        19,
+        20,
+        21,
+        26,
+        27,
+        28,
+        29
+      ],
+      "ai_shop": [
+        0,
+        1,
+        2,
+        3,
+        8,
+        9,
+        10,
+        11,
+        16,
+        17,
+        18,
+        19,
+        24,
+        25,
+        26,
+        27
+      ],
+      "ambience": [
+        "wind"
+      ],
+      "seasonal_latitude": 41.89
+    },
+    {
+      "name": "北平",
+      "seat": "北平",
+      "lon": 119.2673,
+      "lat": 41.996,
+      "tier": "county",
+      "like": 0,
+      "calamity": [
+        "drought",
+        "snow"
+      ],
+      "faction": "公孙瓒"
+    },
+    {
+      "name": "南皮",
+      "seat": "南皮",
+      "lon": 116.3347,
+      "lat": 39.9479,
+      "tier": "major",
+      "like": 1,
+      "calamity": "flood",
+      "faction": 1
+    },
+    {
+      "name": "江州",
+      "seat": "江州",
+      "lon": 106.7308,
+      "lat": 27.6948,
+      "tier": "county",
+      "like": 28,
+      "calamity": "flood",
+      "faction": 5
+    },
+    {
+      "name": "梓潼",
+      "seat": "梓潼",
+      "lon": 105.9935,
+      "lat": 30.3147,
+      "tier": "county",
+      "like": 27,
+      "calamity": "drought",
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.8,
+        "ground_fill": "seasonal"
+      },
+      "faction": 5
+    },
+    {
+      "name": "平原",
+      "seat": "平原",
+      "lon": 116.3999,
+      "lat": 38.0661,
+      "tier": "county",
+      "like": 3,
+      "calamity": [
+        "drought",
+        "snow"
+      ],
+      "faction": 1
+    },
+    {
+      "name": "小沛",
+      "seat": "小沛",
+      "lon": 118.4201,
+      "lat": 33.8484,
+      "tier": "county",
+      "like": 10,
+      "calamity": "flood",
+      "faction": "陶谦",
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.8,
+        "ground_fill": "seasonal"
+      }
+    },
+    {
+      "name": "谯",
+      "seat": "谯",
+      "lon": 116.8808,
+      "lat": 33.5803,
+      "tier": "county",
+      "like": 16,
+      "calamity": "flood",
+      "faction": 2
+    },
+    {
+      "name": "陈留",
+      "seat": "陈留",
+      "lon": 115.4251,
+      "lat": 35.0572,
+      "tier": "county",
+      "like": 11,
+      "calamity": "flood",
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.8,
+        "ground_fill": "seasonal"
+      },
+      "faction": 2
+    },
+    {
+      "name": "宛",
+      "seat": "宛",
+      "lon": 112.1891,
+      "lat": 32.8071,
+      "tier": "major",
+      "like": 25,
+      "calamity": "drought",
+      "faction": "袁术"
+    },
+    {
+      "name": "河内",
+      "seat": "河内",
+      "lon": 112.4173,
+      "lat": 37.7773,
+      "tier": "county",
+      "like": 2,
+      "calamity": "flood",
+      "faction": "王匡",
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.8,
+        "ground_fill": "seasonal"
+      },
+      "search": null
+    },
+    {
+      "name": "许昌",
+      "seat": "许昌",
+      "lon": 114.9213,
+      "lat": 33.3567,
+      "tier": "capital",
+      "like": 8,
+      "calamity": "drought",
+      "faction": "曹操",
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.8,
+        "ground_fill": "seasonal"
+      }
+    },
+    {
+      "name": "庐江",
+      "seat": "庐江",
+      "lon": 118.4936,
+      "lat": 29.7818,
+      "tier": "county",
+      "like": 23,
+      "calamity": "flood",
+      "faction": "孙策",
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.8,
+        "ground_fill": "seasonal"
+      }
+    },
+    {
+      "name": "柴桑",
+      "seat": "柴桑",
+      "lon": 117.2526,
+      "lat": 28.6832,
+      "tier": "county",
+      "like": 24,
+      "calamity": "flood",
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.8,
+        "ground_fill": "seasonal"
+      }
+    },
+    {
+      "name": "吴",
+      "seat": "吴",
+      "lon": 118.4351,
+      "lat": 27.0763,
+      "tier": "county",
+      "like": 15,
+      "calamity": "flood",
+      "faction": "孙策",
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.8,
+        "ground_fill": "seasonal"
+      }
+    },
+    {
+      "name": "江陵",
+      "seat": "江陵",
+      "lon": 113.8281,
+      "lat": 28.4736,
+      "tier": "major",
+      "like": 20,
+      "calamity": "flood",
+      "faction": "刘表",
+      "facilities": {
+        "weapons": true,
+        "school": true,
+        "market": true,
+        "hospital": true
+      }
+    },
+    {
+      "name": "桂阳",
+      "seat": "桂阳",
+      "lon": 114.8086,
+      "lat": 24.0465,
+      "tier": "county",
+      "like": 24,
+      "calamity": "flood",
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.8,
+        "ground_fill": "seasonal"
+      }
+    },
+    {
+      "name": "丸都山",
+      "seat": "丸都山",
+      "lon": 127.0486,
+      "lat": 45.1634,
+      "tier": "major",
+      "style": "korea",
+      "like": 5,
+      "calamity": "snow",
+      "facilities": {
+        "weapons": true,
+        "school": true,
+        "market": true,
+        "hospital": true
+      }
+    },
+    {
+      "name": "沃沮",
+      "seat": "沃沮",
+      "lon": 132.8664,
+      "lat": 43.9035,
+      "tier": "county",
+      "style": "korea",
+      "like": 0,
+      "calamity": "snow",
+      "facilities": {
+        "weapons": true,
+        "school": false,
+        "market": true,
+        "hospital": true
+      }
+    },
+    {
+      "name": "那霸",
+      "seat": "那霸",
+      "lon": 127.8815,
+      "lat": 26.4752,
+      "tier": "county",
+      "style": "japan",
+      "like": 18,
+      "calamity": "flood",
+      "ignore_terrain_conflicts": true,
+      "ambience": [
+        "ocean"
+      ],
+      "facilities": {
+        "weapons": false,
+        "school": false,
+        "market": true,
+        "hospital": true
+      },
+      "faction": "琉球"
+    },
+    {
+      "name": "投马",
+      "seat": "投马",
+      "lon": 143.98,
+      "lat": 43.383,
+      "tier": "major",
+      "style": "japan",
+      "like": 0,
+      "calamity": "snow",
+      "ignore_terrain_conflicts": true,
+      "facilities": {
+        "weapons": true,
+        "school": true,
+        "market": true,
+        "hospital": true
+      }
+    },
+    {
+      "name": "伊都",
+      "seat": "伊都",
+      "lon": 139.8342,
+      "lat": 36.6958,
+      "tier": "county",
+      "style": "japan",
+      "like": 17,
+      "calamity": "flood",
+      "ignore_terrain_conflicts": true,
+      "facilities": {
+        "weapons": true,
+        "school": false,
+        "market": true,
+        "hospital": true
+      }
+    },
+    {
+      "name": "银月城",
+      "seat": "银月城",
+      "lon": 102.39,
+      "lat": 42.8326,
+      "tier": "major",
+      "style": "japan",
+      "like": 15,
+      "faction": "暗夜精灵",
+      "officer_limit": 20,
+      "bgm": 62,
+      "ignore_terrain_conflicts": true,
+      "pop": 500,
+      "land": 500,
+      "industry": 500,
+      "gov": 70,
+      "facilities": {
+        "weapons": true,
+        "school": true,
+        "market": true,
+        "hospital": true
+      }
+    },
+    {
+      "name": "幽暗城",
+      "seat": "幽暗城",
+      "lon": 101.5659,
+      "lat": 20.5,
+      "tier": "major",
+      "style": "japan",
+      "like": 15,
+      "faction": "遗忘者",
+      "officer_limit": 20,
+      "bgm": 62,
+      "ignore_terrain_conflicts": true,
+      "pop": 500,
+      "land": 500,
+      "industry": 500,
+      "gov": 70,
+      "facilities": {
+        "weapons": true,
+        "school": true,
+        "market": true,
+        "hospital": true
+      }
+    },
+    {
+      "name": "暴风城",
+      "seat": "暴风城",
+      "lon": 111.5572,
+      "lat": 43.3456,
+      "tier": "major",
+      "style": "japan",
+      "like": 15,
+      "faction": "暴风城",
+      "officer_limit": 20,
+      "bgm": 68,
+      "ignore_terrain_conflicts": true,
+      "pop": 500,
+      "land": 500,
+      "industry": 500,
+      "gov": 70,
+      "treasure": 9,
+      "facilities": {
+        "weapons": true,
+        "school": true,
+        "market": true,
+        "hospital": true
+      },
+      "seasonal_latitude": 41.27
+    }
+  ],
+  "edit": [
+    {
+      "city": "辽东",
+      "faction": "公孙瓒",
+      "name": "襄平"
+    },
+    {
+      "city": "幽州",
+      "name": "蓟",
+      "lon": 116.839,
+      "lat": 42.2798,
+      "faction": "刘虞"
+    },
+    {
+      "city": "并州",
+      "name": "晋阳",
+      "lon": 109.0447,
+      "lat": 41.1176,
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.8,
+        "ground_fill": "seasonal"
+      }
+    },
+    {
+      "city": "青州",
+      "name": "北海",
+      "lon": 118.4826,
+      "lat": 36.8936,
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.8,
+        "ground_fill": "seasonal"
+      },
+      "faction": "孔融",
+      "search": null
+    },
+    {
+      "city": "冀州",
+      "name": "邺",
+      "lon": 114.8684,
+      "lat": 36.7197,
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.8,
+        "ground_fill": "seasonal"
+      },
+      "faction": "韩馥",
+      "search": null
+    },
+    {
+      "city": "西安阳",
+      "name": "西凉",
+      "lon": 103.1073,
+      "lat": 40.2305
+    },
+    {
+      "city": "凉州",
+      "name": "武都",
+      "lon": 104.6022,
+      "lat": 36.2095
+    },
+    {
+      "city": "安定",
+      "name": "安定",
+      "lon": 107.6165,
+      "lat": 36.4565,
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.8,
+        "ground_fill": "seasonal"
+      }
+    },
+    {
+      "city": "长安",
+      "name": "长安",
+      "lon": 109.3892,
+      "lat": 34.0137,
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.8,
+        "ground_fill": "seasonal"
+      }
+    },
+    {
+      "city": "西平关",
+      "name": "天水",
+      "lon": 101.5228,
+      "lat": 36.3531
+    },
+    {
+      "city": "徐州",
+      "name": "下邳",
+      "lon": 119.8621,
+      "lat": 33.434,
+      "faction": "陶谦",
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.8,
+        "ground_fill": "seasonal"
+      }
+    },
+    {
+      "city": "兖州",
+      "name": "濮阳",
+      "lon": 116.937,
+      "lat": 36.0765,
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.8,
+        "ground_fill": "seasonal"
+      },
+      "faction": "桥瑁",
+      "search": null
+    },
+    {
+      "city": "洛阳",
+      "name": "洛阳",
+      "lon": 112.9697,
+      "lat": 34.4892,
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.8,
+        "ground_fill": "seasonal"
+      }
+    },
+    {
+      "city": "新野",
+      "name": "新野",
+      "lon": 114.711,
+      "lat": 30.8746,
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.8,
+        "ground_fill": "seasonal"
+      }
+    },
+    {
+      "city": "豫州",
+      "name": "汝南",
+      "lon": 116.1364,
+      "lat": 31.9926,
+      "faction": "孔伷",
+      "search": null
+    },
+    {
+      "city": "建业",
+      "name": "建业"
+    },
+    {
+      "city": "扬州",
+      "name": "寿春",
+      "lon": 117.9378,
+      "lat": 32.5729
+    },
+    {
+      "city": "建安",
+      "name": "会稽",
+      "lon": 120.6811,
+      "lat": 29.1382,
+      "faction": null,
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.8,
+        "ground_fill": "seasonal"
+      }
+    },
+    {
+      "city": "交州",
+      "name": "南海",
+      "lon": 113.3067,
+      "lat": 23.3771,
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.8,
+        "ground_fill": "seasonal"
+      }
+    },
+    {
+      "city": "郁林",
+      "name": "交趾",
+      "faction": "士燮",
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.8,
+        "ground_fill": "seasonal"
+      },
+      "lon": 109.714,
+      "lat": 23.5309
+    },
+    {
+      "city": "江夏",
+      "name": "江夏",
+      "lon": 115.2952,
+      "lat": 29.2105,
+      "faction": "刘表",
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.8,
+        "ground_fill": "seasonal"
+      }
+    },
+    {
+      "city": "荆州",
+      "name": "襄阳",
+      "faction": "刘表"
+    },
+    {
+      "city": "衡阳",
+      "name": "武陵",
+      "lon": 112.0994,
+      "lat": 27.3966,
+      "faction": "张角",
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.8,
+        "ground_fill": "seasonal"
+      }
+    },
+    {
+      "city": "长沙",
+      "name": "长沙",
+      "lon": 113.6179,
+      "lat": 25.989,
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.8,
+        "ground_fill": "seasonal"
+      },
+      "faction": "张角"
+    },
+    {
+      "city": "零陵",
+      "name": "零陵",
+      "lon": 111.7047,
+      "lat": 24.6861,
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.8,
+        "ground_fill": "seasonal"
+      }
+    },
+    {
+      "city": "汉中",
+      "name": "汉中",
+      "lon": 106.5826,
+      "lat": 33.4222,
+      "faction": "张鲁",
+      "search": null
+    },
+    {
+      "city": "成都",
+      "name": "成都",
+      "lon": 102.9713,
+      "lat": 28.6282,
+      "faction": "刘璋"
+    },
+    {
+      "city": "涪陵",
+      "name": "永安",
+      "lon": 108.385,
+      "lat": 29.3618,
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.8,
+        "ground_fill": "seasonal"
+      },
+      "search": null,
+      "faction": null
+    },
+    {
+      "city": "云南",
+      "name": "建宁",
+      "lon": 100.9383,
+      "lat": 25.5242,
+      "terrain": {
+        "flat_radius": 0.42,
+        "blend_radius": 0.8,
+        "ground_fill": "seasonal"
+      }
+    },
+    {
+      "city": "永昌",
+      "name": "永昌"
+    }
+  ]
+}

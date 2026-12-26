@@ -1,0 +1,9 @@
+{
+  "id": "unpack-expansion",
+  "name": "边疆扩展",
+  "version": "1.11.0",
+  "author": "HD-2D",
+  "game": 1,
+  "regions": ["japan"],
+  "description": "加入边疆势力、城池、武将和日本、朝鲜半岛地图扩展。"
+}

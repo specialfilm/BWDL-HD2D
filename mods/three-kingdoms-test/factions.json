@@ -1,0 +1,402 @@
+{
+  "add": [
+    {
+      "name": "夷州",
+      "ruler": "夷州王索罗",
+      "like": 2,
+      "colors": {
+        "flag": "#168f8a",
+        "land": "#24aaa3"
+      }
+    },
+    {
+      "name": "单于庭",
+      "ruler": "匈奴王屠各",
+      "like": 1,
+      "colors": {
+        "flag": "#8754b8",
+        "land": "#9a67cb"
+      }
+    },
+    {
+      "name": "乌丸山",
+      "ruler": "乌丸王冒离",
+      "like": 1,
+      "colors": {
+        "flag": "#a34f2c",
+        "land": "#bd683d"
+      }
+    },
+    {
+      "name": "河湟",
+      "ruler": "羌王湟渠",
+      "like": 6,
+      "colors": {
+        "flag": "#2b8597",
+        "land": "#3a9fb0"
+      }
+    },
+    {
+      "name": "仇池",
+      "ruler": "氐王仇腾",
+      "like": 6,
+      "colors": {
+        "flag": "#a67a22",
+        "land": "#bf9633"
+      }
+    },
+    {
+      "name": "山越墟",
+      "ruler": "山岳王岚獠",
+      "like": 3,
+      "colors": {
+        "flag": "#9a5832",
+        "land": "#b97043"
+      }
+    },
+    {
+      "name": "滇池",
+      "ruler": "南蛮王峒戈",
+      "like": 4,
+      "colors": {
+        "flag": "#4f7f39",
+        "land": "#659b4b"
+      }
+    },
+    {
+      "name": "狗奴",
+      "ruler": "卑弥弓呼",
+      "like": 1,
+      "colors": {
+        "flag": "#77477c",
+        "land": "#965b9b"
+      }
+    },
+    {
+      "name": "邪马台",
+      "ruler": "卑弥彦",
+      "like": 3,
+      "colors": {
+        "flag": "#a23c4b",
+        "land": "#c25766"
+      }
+    },
+    {
+      "name": "筑紫",
+      "ruler": "难升米",
+      "like": 4,
+      "colors": {
+        "flag": "#315f9d",
+        "land": "#4b7fbd"
+      }
+    },
+    {
+      "name": "公孙度",
+      "ruler": "公孙度",
+      "like": 0,
+      "colors": {
+        "flag": "#656c45",
+        "land": "#838d5c"
+      }
+    },
+    {
+      "name": "公孙瓒",
+      "ruler": "公孙瓒",
+      "like": 0,
+      "colors": {
+        "flag": "#ea580c",
+        "land": "#f97316"
+      }
+    },
+    {
+      "name": "吕宋",
+      "ruler": "吉吉",
+      "like": 3,
+      "colors": {
+        "flag": "#e8a33d",
+        "land": "#f2c14e"
+      }
+    },
+    {
+      "name": "高句丽",
+      "ruler": "高句丽王故国川",
+      "like": 1,
+      "succession": [
+        "伊夷模"
+      ],
+      "colors": {
+        "flag": "#8e3a5f",
+        "land": "#a84f78"
+      }
+    },
+    {
+      "name": "刘表",
+      "ruler": "刘表",
+      "like": 0,
+      "succession": [
+        "刘琮",
+        "刘琦"
+      ],
+      "colors": {
+        "flag": "#c2410c",
+        "land": "#ea580c"
+      }
+    },
+    {
+      "name": "陶谦",
+      "ruler": "陶谦",
+      "like": 0,
+      "colors": {
+        "flag": "#166534",
+        "land": "#15803d"
+      }
+    },
+    {
+      "name": "袁术",
+      "ruler": "袁术",
+      "like": 0,
+      "succession": [
+        "袁耀",
+        "袁胤"
+      ],
+      "colors": {
+        "flag": "#be185d",
+        "land": "#ec4899"
+      }
+    },
+    {
+      "name": "桥瑁",
+      "ruler": "桥瑁",
+      "like": 0,
+      "colors": {
+        "flag": "#a21caf",
+        "land": "#c026d3"
+      }
+    },
+    {
+      "name": "张鲁",
+      "like": 5,
+      "ruler": "张鲁",
+      "colors": {
+        "flag": "#c9a961",
+        "land": "#e0c07a"
+      }
+    },
+    {
+      "name": "韩馥",
+      "like": 0,
+      "ruler": "韩馥",
+      "colors": {
+        "flag": "#92400e",
+        "land": "#92400e"
+      }
+    },
+    {
+      "name": "王匡",
+      "like": 2,
+      "ruler": "王匡",
+      "colors": {
+        "flag": "#4d7c0f",
+        "land": "#84cc16"
+      }
+    },
+    {
+      "name": "孔伷",
+      "like": 0,
+      "ruler": "孔伷",
+      "colors": {
+        "flag": "#0e7490",
+        "land": "#0891b2"
+      }
+    },
+    {
+      "name": "孔融",
+      "like": 2,
+      "ruler": "孔融",
+      "colors": {
+        "flag": "#52525b",
+        "land": "#9ca3af"
+      }
+    },
+    {
+      "name": "刘虞",
+      "like": 4,
+      "ruler": "刘虞",
+      "colors": {
+        "flag": "#1e40af",
+        "land": "#3b82f6"
+      }
+    },
+    {
+      "name": "士燮",
+      "ruler": "士燮",
+      "like": 0,
+      "colors": {
+        "flag": "#14B8A6",
+        "land": "#2DD4BF"
+      }
+    },
+    {
+      "name": "琉球",
+      "ruler": "尚巴津",
+      "like": 0,
+      "colors": {
+        "flag": "#F59E0B",
+        "land": "#FCD34D"
+      }
+    },
+    {
+      "name": "张角",
+      "ruler": "张角",
+      "like": 1,
+      "succession": [
+        "张楚",
+        "张宁"
+      ],
+      "colors": {
+        "flag": "#a16207",
+        "land": "#ca8a04"
+      }
+    },
+    {
+      "name": "暗夜精灵",
+      "ruler": "泰兰德",
+      "like": 1,
+      "colors": {
+        "flag": "#43215f",
+        "land": "#7546a2"
+      },
+      "battleRoster": {
+        "originCity": "银月城",
+        "field": [
+          "dwarf",
+          "highelf",
+          "highelf",
+          "phantomarcher",
+          "phantomarcher",
+          "treant",
+          "centaur",
+          "pegasus",
+          "unicorn",
+          "golddragon"
+        ],
+        "city": [
+          "highelf",
+          "highelf",
+          "highelf",
+          "phantomarcher",
+          "phantomarcher",
+          "phantomarcher",
+          "centaur",
+          "pegasus",
+          "unicorn",
+          "golddragon"
+        ]
+      }
+    },
+    {
+      "name": "遗忘者",
+      "ruler": "希尔瓦娜斯",
+      "like": 1,
+      "colors": {
+        "flag": "#291d34",
+        "land": "#563a67"
+      },
+      "battleRoster": {
+        "originCity": "幽暗城",
+        "field": [
+          "lich",
+          "lich",
+          "ghost",
+          "ghost",
+          "bonedragon",
+          "blackknight",
+          "blackknight",
+          "vampire",
+          "zombie",
+          "skeleton"
+        ],
+        "city": [
+          "lich",
+          "lich",
+          "lich",
+          "ghost",
+          "ghost",
+          "ghost",
+          "bonedragon",
+          "blackknight",
+          "blackknight",
+          "vampire"
+        ]
+      }
+    },
+    {
+      "name": "暴风城",
+      "ruler": "吉安娜",
+      "like": 1,
+      "colors": {
+        "flag": "#8bd8ff",
+        "land": "#c5efff"
+      },
+      "battleRoster": {
+        "originCity": "暴风城",
+        "field": [
+          "crossbowman",
+          "crossbowman",
+          "druid",
+          "druid",
+          "angel",
+          "paladin",
+          "paladin",
+          "griffin",
+          "crusader",
+          "axeman"
+        ],
+        "city": [
+          "crossbowman",
+          "crossbowman",
+          "crossbowman",
+          "druid",
+          "druid",
+          "druid",
+          "angel",
+          "paladin",
+          "paladin",
+          "griffin"
+        ]
+      }
+    }
+  ],
+  "edit": [
+    {
+      "faction": "刘璋",
+      "ruler": "刘焉",
+      "succession": [
+        "刘璋"
+      ]
+    },
+    {
+      "faction": "孙策",
+      "name": "孙坚",
+      "ruler": "孙坚",
+      "succession": [
+        "孙策",
+        "孙权"
+      ]
+    },
+    {
+      "faction": "曹操",
+      "succession": [
+        "曹昂",
+        "曹丕"
+      ]
+    },
+    {
+      "faction": "袁绍",
+      "succession": [
+        "袁谭",
+        "袁熙"
+      ]
+    }
+  ]
+}

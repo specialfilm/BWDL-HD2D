@@ -1,0 +1,236 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "kind": "tree-broad",
+      "lon": 120.2306,
+      "lat": 33.961,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-broad",
+      "lon": 117.9884,
+      "lat": 27.7535,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-broad",
+      "lon": 117.7577,
+      "lat": 27.9756,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-broad",
+      "lon": 117.9874,
+      "lat": 28.404,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-broad",
+      "lon": 118.3207,
+      "lat": 28.056,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-broad",
+      "lon": 118.761,
+      "lat": 27.5877,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-pine",
+      "lon": 112.6361,
+      "lat": 37.7771,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-broad",
+      "lon": 117.1099,
+      "lat": 32.4771,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-broad",
+      "lon": 117.0756,
+      "lat": 32.2296,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-broad",
+      "lon": 117.0678,
+      "lat": 32.0835,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-broad",
+      "lon": 116.965,
+      "lat": 32.1027,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-broad",
+      "lon": 116.808,
+      "lat": 32.3175,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-broad",
+      "lon": 116.8565,
+      "lat": 32.152,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-broad",
+      "lon": 116.7712,
+      "lat": 32.0664,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-broad",
+      "lon": 116.893,
+      "lat": 31.9669,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-broad",
+      "lon": 117.0842,
+      "lat": 32.01,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-broad",
+      "lon": 117.1115,
+      "lat": 32.1567,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-broad",
+      "lon": 115.806,
+      "lat": 33.9508,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-broad",
+      "lon": 115.9026,
+      "lat": 33.5354,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-broad",
+      "lon": 115.9158,
+      "lat": 34.0026,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-broad",
+      "lon": 115.9757,
+      "lat": 33.7727,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-broad",
+      "lon": 116.0431,
+      "lat": 33.5318,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-broad",
+      "lon": 115.9498,
+      "lat": 33.5499,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-broad",
+      "lon": 115.9299,
+      "lat": 33.5384,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-broad",
+      "lon": 115.9293,
+      "lat": 35.8343,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-broad",
+      "lon": 116.0752,
+      "lat": 35.5533,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-broad",
+      "lon": 116.0981,
+      "lat": 35.3002,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-broad",
+      "lon": 116.1024,
+      "lat": 35.1266,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-broad",
+      "lon": 116.3028,
+      "lat": 35.235,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-broad",
+      "lon": 115.9989,
+      "lat": 35.1912,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-broad",
+      "lon": 115.8518,
+      "lat": 35.7107,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-broad",
+      "lon": 115.9748,
+      "lat": 35.4417,
+      "rotation": 0,
+      "scale": 1
+    },
+    {
+      "kind": "tree-broad",
+      "lon": 116.061,
+      "lat": 35.0683,
+      "rotation": 0,
+      "scale": 1
+    }
+  ]
+}

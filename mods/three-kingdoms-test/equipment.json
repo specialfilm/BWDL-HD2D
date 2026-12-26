@@ -1,0 +1,104 @@
+{
+  "add": [
+    {
+      "name": "八阵图",
+      "kind": "armor",
+      "cat": "法器",
+      "atk": 0,
+      "dfn": 0,
+      "weight": 0,
+      "price": 0,
+      "rarity": "S",
+      "searchable": false,
+      "special": true,
+      "unique": true,
+      "effects": {
+        "intelligence": 10,
+        "fieldStrategySuccessMultiplier": 1.5
+      }
+    },
+    {
+      "name": "羽扇",
+      "kind": "weapon",
+      "cat": "剑",
+      "atk": 0,
+      "dfn": 0,
+      "weight": 1,
+      "price": 0,
+      "exclusive": "诸葛亮",
+      "rarity": "S",
+      "searchable": false,
+      "special": true,
+      "unique": true,
+      "effects": {
+        "war": 5,
+        "fieldStrategyCostReduction": 2
+      }
+    },
+    {
+      "name": "漆黑之弓",
+      "kind": "armor",
+      "cat": "法器",
+      "atk": 0,
+      "dfn": 0,
+      "weight": 0,
+      "price": 0,
+      "exclusive": 520,
+      "rarity": "S",
+      "searchable": false,
+      "special": true,
+      "unique": true,
+      "effects": {
+        "war": 10,
+        "capturedLoyalty": 90
+      }
+    },
+    {
+      "name": "月之弓",
+      "kind": "armor",
+      "cat": "法器",
+      "atk": 0,
+      "dfn": 0,
+      "weight": 0,
+      "price": 0,
+      "exclusive": 525,
+      "rarity": "S",
+      "searchable": false,
+      "special": true,
+      "unique": true,
+      "effects": {
+        "war": 10,
+        "strategyDefeatHeal": true
+      }
+    },
+    {
+      "name": "寒冰之杖",
+      "kind": "armor",
+      "cat": "法器",
+      "atk": 0,
+      "dfn": 0,
+      "weight": 0,
+      "price": 0,
+      "exclusive": 523,
+      "rarity": "S",
+      "searchable": false,
+      "special": true,
+      "unique": true,
+      "effects": {
+        "intelligence": 10,
+        "iceRingDoubleDamage": true
+      },
+      "specialEffect": "赋予吉安娜专属计略寒冰之环：消耗7行动点，最大距离5格，命中率和伤害按水计计算；冰雪冰冻特效，不可对城内敌人释放，可在平地、森林、山地和水中释放。"
+    }
+  ],
+  "edit": [
+    {
+      "id": 21,
+      "name": "大戟",
+      "rarity": null,
+      "special": false,
+      "unique": false,
+      "searchable": false
+    }
+  ]
+}
