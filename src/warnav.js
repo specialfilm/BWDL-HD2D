@@ -67,7 +67,7 @@ export function createWarNav(war, host) {
     let c = chips.get(u);
     if (!c) {
       c = Object.assign(document.createElement('button'), { type: 'button', className: `waredge ${ours(u) ? 'ours' : 'theirs'}` });
-      c.innerHTML = `<i></i><b>${u.commander ? '★' : ''}${[...name(u.id)][0] ?? '?'}</b>`; c.title = name(u.id);
+      c.innerHTML = `<i></i><b>${[...name(u.id)][0] ?? '?'}</b>${u.commander ? '<sup class="wr-star">★</sup>' : ''}`; c.title = name(u.id);
       c.onclick = () => war.centreOn?.(u.x, u.y);
       edges.append(c); chips.set(u, c);
     }
@@ -77,8 +77,13 @@ export function createWarNav(war, host) {
   function measure() {
     const bar = document.querySelector('.warbar'), lows = [...document.querySelectorAll('.unitpanel:not(.compare), .wardock')].filter((e) => e.offsetParent);
     const roster = document.querySelector('.warroster:not([hidden])');
+    const log = document.querySelector('.logbox');
     const left = roster?.offsetParent && roster.getBoundingClientRect().width ? Math.round(roster.getBoundingClientRect().right + 10) : 12;
-    band = { top: (bar?.offsetParent ? bar.getBoundingClientRect().bottom : 40) + 10, bottom: (lows.length ? innerHeight - Math.min(...lows.map((e) => e.getBoundingClientRect().top)) : 0) + 10, left, right: 12 };
+    const top = (bar?.offsetParent ? bar.getBoundingClientRect().bottom : 40) + 10;
+    const logBottom = log?.offsetParent && log.getBoundingClientRect().width ? Math.round(log.getBoundingClientRect().bottom + 10) : 0;
+    const mini = box?.offsetParent && open ? box.getBoundingClientRect() : null;
+    band = { top, bottom: (lows.length ? innerHeight - Math.min(...lows.map((e) => e.getBoundingClientRect().top)) : 0) + 26, left, right: 12,
+      logBottom, logLeft: log?.offsetParent ? Math.round(log.getBoundingClientRect().left - 10) : innerWidth, miniTop: mini ? Math.round(mini.top - 10) : innerHeight };
   }
   // The minimap stands just over the turn pair (or the dock), wherever the window's size puts them.
   function place() {
@@ -87,14 +92,38 @@ export function createWarNav(war, host) {
   }
   function drawEdges() {
     const vw = innerWidth, vh = innerHeight, hide = document.body.classList.contains('cine') || war.viewState?.().tactical || war.st.deploying;
-    const x0 = band.left + 18, x1 = vw - band.right - 18, y0 = band.top + 18, y1 = vh - band.bottom - 18, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    const x0 = band.left + 20, x1 = vw - band.right - 20, y0 = band.top + 20, y1 = vh - band.bottom - 20, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    const placed = [];
     for (const u of field.units) {
-      const s = !u.gone && !hide ? war.screenOf(u.x, u.y) : null, off = s && (s.x < band.left || s.x > vw - band.right || s.y < band.top - 24 || s.y > vh - band.bottom + 8);
+      const s = !u.gone && !hide ? war.screenOf(u.x, u.y) : null, off = s && (s.x < band.left || s.x > vw - band.right || s.y < band.top + 8 || s.y > vh - band.bottom + 54);
       if (!off) { const c = chips.get(u); if (c) c.hidden = true; continue; }
-      // Where the line from the middle of the clear to him leaves it.
       const dx = s.x - cx, dy = s.y - cy, t = Math.min(dx ? (dx > 0 ? x1 - cx : x0 - cx) / dx : Infinity, dy ? (dy > 0 ? y1 - cy : y0 - cy) / dy : Infinity);
-      const c = chipOf(u); c.hidden = false;
-      c.style.left = `${Math.round(cx + dx * t)}px`; c.style.top = `${Math.round(cy + dy * t)}px`; c.style.setProperty('--a', `${Math.atan2(dy, dx)}rad`);
+      let x = cx + dx * t, y = cy + dy * t;
+      if (band.logBottom && x > band.logLeft && y < band.logBottom) y = Math.max(y0, band.logBottom + 16);
+      if (open && x > vw - 220 && y > (band.miniTop ?? vh) - 18) y = Math.max(y0, (band.miniTop ?? vh) - 22);
+      placed.push({ u, x, y, dx, dy, onH: Math.abs(y - y0) < 28 || Math.abs(y - y1) < 28 });
+    }
+    const GAP = 46;
+    for (let pass = 0; pass < 3; pass++) {
+      for (let i = 0; i < placed.length; i++) for (let j = i + 1; j < placed.length; j++) {
+        const a = placed[i], b = placed[j], ddx = b.x - a.x, ddy = b.y - a.y, dist = Math.hypot(ddx, ddy);
+        if (dist < GAP) {
+          const push = (GAP - dist) * 0.5;
+          if (a.onH || b.onH) {
+            const sign = ddx >= 0 ? 1 : -1;
+            a.x = Math.max(x0, Math.min(x1, a.x - sign * push));
+            b.x = Math.max(x0, Math.min(x1, b.x + sign * push));
+          } else {
+            const sign = ddy >= 0 ? 1 : -1;
+            a.y = Math.max(y0, Math.min(y1, a.y - sign * push));
+            b.y = Math.max(y0, Math.min(y1, b.y + sign * push));
+          }
+        }
+      }
+    }
+    for (const p of placed) {
+      const c = chipOf(p.u); c.hidden = false;
+      c.style.left = `${Math.round(p.x)}px`; c.style.top = `${Math.round(p.y)}px`; c.style.setProperty('--a', `${Math.atan2(p.dy, p.dx)}rad`);
     }
     for (const [u, c] of chips) if (u.gone) { c.remove(); chips.delete(u); }
   }

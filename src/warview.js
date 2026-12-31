@@ -63,7 +63,12 @@ export function createWarView(ctx, field) {
       wv.camera.updateMatrixWorld();
       wv.cutout(wv.camera, [...wv.views.values()].filter((v) => !wv.view.tactical && !v.fading && v.g.parent).map((v) => (v.body.updateWorldMatrix(true, false), v.body)));
       wv.waterTex.offset.set(time * 0.03, Math.sin(time * 0.5) * 0.02); wv.dressing.update(time);
-      if (wv.siegeWall) wv.siegeWall.visible = field.wallSiege?.hp > 0;
+      if (wv.siegeWall) {
+        const up = field.wallSiege?.hp > 0;
+        // The wall's going down (or up) flips what a wall cell is: whoever stood on its top stands on the ground again now, and back on the wall as it is raised.
+        if (up !== wv.wallUp) { wv.wallUp = up; for (const [u, v] of wv.views) v.g.position.set(wv.wx(u.x), wv.walkY(u.x, u.y), wv.wz(u.y)); }
+        wv.siegeWall.visible = up;
+      }
       // The enemy's threat (第 3 期): while the view is on, what field.threat forecasts, for the enemy under the pointer alone when there is one.
       if (wv.threatOn && wv.human && !field.over) {
         const foe = wv.human === 'att' ? 'def' : 'att', h = wv.st.hoverCell, one = h && field.unitAt(h.x, h.y), key = `${field.day}:${field.turn}:${field.pool[foe]}:${one?.side === foe ? one.id : ''}:${field.alive.map((u) => `${u.x},${u.y},${u.stop | 0},${u.qimen | 0}`).join(';')}`;
@@ -76,7 +81,7 @@ export function createWarView(ctx, field) {
       if (wv.scene.fog) { const whole = wv.view.zoom === 'whole' && !wv.view.tactical; wv.scene.fog.near = whole ? wv.view.dist * 1.15 : Math.max(48, wv.view.dist * 1.1); wv.scene.fog.far = whole ? wv.view.dist * 1.55 : wv.scene.fog.near + 52; }
       { // the focus point: the view's centre leaning toward the selected unit (or the hovered cell), eased, but snapped on a start, a step, Tab or a jump
         const want = wv.focusWant.copy(wv.view.target), k = wv.view.zoom === 'whole' ? 0.15 : wv.view.zoom === 'far' ? 0.35 : 0.9, pick = wv.st.sel && !wv.st.sel.gone ? [wv.st.sel.x, wv.st.sel.y] : wv.st.hoverCell ? [wv.st.hoverCell.x, wv.st.hoverCell.y] : null;
-        if (pick) want.lerp(wv.focusPick.set(wv.wx(pick[0]), wv.topY(pick[0], pick[1]), wv.wz(pick[1])), wv.st.sel && !wv.st.sel.gone ? k : k * 0.7);
+        if (pick) want.lerp(wv.focusPick.set(wv.wx(pick[0]), wv.walkY(pick[0], pick[1]), wv.wz(pick[1])), wv.st.sel && !wv.st.sel.gone ? k : k * 0.7);
         const mode = `${wv.view.zoom}${wv.view.tactical ? 'T' : ''}`;
         if (wv.focusMode !== mode || wv.focusAt.distanceTo(want) > 5) { wv.focusMode = mode; wv.focusAt.copy(want); } else wv.focusAt.lerp(want, 1 - Math.exp(-dt * 14));
       }
@@ -86,7 +91,7 @@ export function createWarView(ctx, field) {
       if (sv) { wv.selRing.position.copy(sv.g.position); wv.selRing.position.y += 0.03; wv.selRing.scale.setScalar(1 + Math.sin(time * 5) * 0.08); wv.selRing.material.opacity = 0.6 + Math.sin(time * 5) * 0.3; }
     },
     focusPoint: wv.focusPoint,
-    hover(ndc) { const c = wv.pick(ndc); wv.st.hoverCell = c; wv.st.through = c?.through ?? null; wv.syncCompare(); wv.syncHoverUnit(); wv.hot(c); wv.cursor.visible = !!c; if (c) wv.cursor.position.set(wv.wx(c.x), wv.topY(c.x, c.y) + 0.03, wv.wz(c.y)); const tip = wv.previewAt(c); return c && { ...c, tip }; },
+    hover(ndc) { const c = wv.pick(ndc); wv.st.hoverCell = c; wv.st.through = c?.through ?? null; wv.syncCompare(); wv.syncHoverUnit(); wv.hot(c); wv.cursor.visible = !!c; if (c) wv.cursor.position.set(wv.wx(c.x), wv.walkY(c.x, c.y) + 0.03, wv.wz(c.y)); const tip = wv.previewAt(c); return c && { ...c, tip }; },
     click(ndc, e) { const c = wv.pick(ndc); if (c) wv.clickCell(c.x, c.y, e); },
     setInsets: wv.setInsets, resetView: wv.resetView, frame: wv.frame, overview: wv.overview, orbit: wv.orbit, zoom: wv.zoom, rotate: wv.rotate, turn: wv.turn, turnEnd: wv.turnEnd, tactical: wv.tactical,
     // Frees what the battle made: every geometry, material and texture of its scene but the shared textures (ctx.T),

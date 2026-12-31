@@ -85,7 +85,7 @@ export function duelLoot(g, winner, dead, r, faction) {
 }
 
 export class Tactical {
-  constructor(g, aId, dId, terrain, r, { human = null, factions = {}, wallSiege = null } = {}) {
+  constructor(g, aId, dId, terrain, r, { human = null, factions = {}, wallSiege = null, wallDef = null } = {}) {
     const D = data();
     this.g = g; this.r = r; this.terrain = terrain; this.human = human; this.factions = factions; this.round = 1;
     this.map = D.skirmish_maps[terrain] || D.skirmish_maps[2];
@@ -104,7 +104,7 @@ export class Tactical {
         this.map[y][7] = CASTLE;
         this.map[y][8] = CASTLE;
       }
-    }
+    }    this.wallDef = wallDef ?? null;
     const mk = (id, key) => {
       const o = g.officers[id], weapon = D.equipment[equipmentOfKind(o, 'weapon')], armor = D.equipment[equipmentOfKind(o, 'armor')];
       const eq = { atk: weapon?.atk || 0, def: armor?.dfn || 0, wgrp: weaponGroup(o), weight: (weapon?.weight || 0) + (armor?.weight || 0) };
@@ -153,7 +153,20 @@ export class Tactical {
           wallGuard: true,
           ...(specialArcher ? { archetype: specialArcher } : {}),
         }));
+        if (this.wallDef) {
+          const comp = troopComposition(S.o, { castle: true, battleRoster: roster });
+          const nonCav = comp.filter((sq) => sq.kind !== 'cav');
+          const n = nonCav.length;
+          if (n > 0) {
+            const extraCount = Math.min(n, 4);
+            const soldiersPer = Math.floor(S.o.soldiers / n) || 100;
+            for (let i = 0; i < extraCount; i++) {
+              squads.push({ kind: 'arc', soldiers: soldiersPer, wallGuard: true });
+            }
+          }
+        }
       }
+
       const formationSlots = squads.map((_, i) => i + 1);
       if (S.battleRoster && !castle && !(this.wallSiege && s === 'd')) {
         const squadOrder = squads.map((_, i) => i)
@@ -167,8 +180,9 @@ export class Tactical {
       const place = (idx, kind) => {
         if (this.wallSiege && s === 'd') {
           if (idx === 0) return [14, 5];
-          const y = [3, 5, 7, 9][idx - 1];
-          return [7, y];
+          const slot = idx - 1;
+          const y = [3, 5, 7, 9][slot % 4];
+          return [slot < 4 ? 7 : 8, y];
         }
         const f = castle ? D.formations[kind === 'arc' ? 4 : 5] : D.formations[S.formation];
         const [ax, y, dx] = f[idx]; return [s === 'a' ? ax : castle ? 15 - ax : dx, y];
@@ -200,7 +214,7 @@ export class Tactical {
   blastAt(s) { const gu = this.gen(s), [dx, dy] = this.faceOf(gu), x = gu.x + 2 * dx, y = gu.y + 2 * dy; return this.inside(x, y) ? [x, y] : null; }
   passable(u, x, y) {
     if (!this.inside(x, y) || this.at(x, y)) return false;
-    if (this.wallSiege && this.wallSiege.hp > 0 && this.map[y][x] === CASTLE) return false;
+    if (this.wallSiege && this.wallSiege.hp > 0 && this.map[y][x] === CASTLE) return u.side === 'd';
     if (this.wallSiege && this.map[y][x] === 2) return true;
     return PASS[this.side[u.side].o.army].includes(this.map[y][x]);
   }
@@ -357,6 +371,7 @@ export class Tactical {
     if (cmd === 'wait') return { type: 'idle', u };
     // 咒缚 blocks the bound general's movement only (S15)
     if (u.kind === 'gen' && this.side[u.side === 'a' ? 'd' : 'a'].fx.bind > 0) return { type: 'idle', u, bound: true };
+    if (this.wallDef && u.side === 'd' && u.kind === 'gen') return { type: 'idle', u, wallDef: true };
     const tx = cmd === 'retreat' ? (u.side === 'a' ? -1 : GW) : foeGen.x, ty = cmd === 'retreat' ? u.y : foeGen.y;
     return this.move(u, tx, ty, cmd === 'retreat');
   }

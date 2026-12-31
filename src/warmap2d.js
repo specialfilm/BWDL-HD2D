@@ -262,15 +262,10 @@ export function flatten(war, G, blankScene) {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     if (field.wallSiege?.hp > 0) {
-      const { x: cx, y: cy } = field.siegeCenter;
       for (const { x, y } of field.wallCells) {
-        const X = ox + x * c, Y = oy + y * ch, edgeX = Math.abs(x - cx) === 2, edgeY = Math.abs(y - cy) === 2;
+        const X = ox + x * c, Y = oy + y * ch;
         g.fillStyle = '#514b40'; g.strokeStyle = '#2c2923'; g.lineWidth = 2;
-        if (edgeY) { g.fillRect(X + 1, Y + ch * 0.35, c - 2, ch * 0.3); g.strokeRect(X + 1, Y + ch * 0.35, c - 2, ch * 0.3); }
-        if (edgeX) { g.fillRect(X + c * 0.35, Y + 1, c * 0.3, ch - 2); g.strokeRect(X + c * 0.35, Y + 1, c * 0.3, ch - 2); }
-        g.fillStyle = '#a3987f';
-        if (edgeY) for (const dx of [0.2, 0.5, 0.8]) g.fillRect(X + c * dx - 2, Y + ch * 0.28, 4, ch * 0.12);
-        if (edgeX) for (const dy of [0.2, 0.5, 0.8]) g.fillRect(X + c * 0.28, Y + ch * dy - 2, c * 0.12, 4);
+        g.fillRect(X + 1, Y + 1, c - 2, ch - 2); g.strokeRect(X + 1, Y + 1, c - 2, ch - 2);
       }
     }
     // The range, as the 3D board draws it (src/war/overlay.js, 2026-11-13): the reach is one region, a faint fill the painted ground

@@ -263,14 +263,7 @@ export async function runTactical({ battle, hs, looks, troopLooks = {}, view, du
         title: `${label}：${tip}${auto ? '\n自动中，由电脑下令' : ''}`,
         onclick: () => { battle.commandAll(hs, c); log(`<em>${label}！</em>`); if (PHONE) unfold(null); else drawConsole(); },
       }, h('i', {}, CMD_ICON[c]), CMD_SHORT[c]))));
-    const wallTarget = battle.wallSiege && hs === 'a' ? h('div', { class: 'tq-row tq-wall-target' },
-      h('span', { class: 'tq-kind' }, '弓优先'),
-      h('button', {
-        class: 'tq-cmd on', role: 'switch', 'aria-label': '进攻方弓兵优先目标', 'aria-checked': battle.wallArcherTarget === 'archers',
-        'data-k': '弓优先', disabled: !!battle.over,
-        title: `切换进攻方弓兵优先目标（当前：${battle.wallArcherTarget === 'wall' ? '城墙' : '守城弓兵'}）`,
-        onclick: () => { battle.wallArcherTarget = battle.wallArcherTarget === 'wall' ? 'archers' : 'wall'; drawConsole(); },
-      }, battle.wallArcherTarget === 'wall' ? '城墙' : '守弓')) : null;
+    const wallTarget = null; // 攻城战默认优先攻击城墙，不再显示切换按钮
     // Phone: a tactic's first tap only says what it does and costs (a mouse reads that off the button's tooltip) and the
     // second casts it; 全军撤退 asks the same way. Either lapses after a few seconds or when another is tapped.
     const told = PHONE && armed ? (armed === 'withdraw' ? '全军撤退：各队转身退出战场。' : `${TACTICS.find((t) => t.id === armed)?.name ?? ''}：${TACTIC_TIP[armed] ?? ''}`) : null;

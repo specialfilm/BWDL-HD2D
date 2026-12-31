@@ -11,7 +11,8 @@ mods/<包名>/
   roads.json       新增道路
   factions.json    新增势力
   officers.json    新增武将，或改原版武将的开局数值
-  equipment.json  新增装备，或改原版装备
+  equipment.json   新增装备，或改原版装备
+  officer-biographies.json  数据包武将的人物生平
 ```
 
 写完先校验，再登记：
@@ -159,6 +160,17 @@ node hd2d-mvp/tools/check_pack.mjs --all --index
 画像与表情独立于 `like`：游戏只按武将编号读取 `assets/ai/portraits/`、`assets/ai/halfbody/`、`assets/ai/faces/` 中已登记的素材；相应素材缺失时留空，不借用其他武将的图。
 
 改原版武将（`edit`）：用 `officer` 指明是谁，能改数值、`gear` 与 `troops` 外观；`city` 只能挪开局就在城中的武将。不能改登场年份，也不能删武将。
+
+## officer-biographies.json
+
+```json
+{
+  "237": "勾践是越国君主，被吴王夫差击败后卧薪尝胆，最终反攻灭吴。",
+  "238": "西施是传说中的越国美女，被献给吴王夫差，其事迹主要见于后世记述。"
+}
+```
+
+可选文件。键是**武将的绝对编号**（字符串），值是生平文本。原版 0–236 的生平由本体 `data/officer-biographies.json` 提供，数据包只写自己 `officers.add` 里的武将：编号从 237 起，按 `add` 的顺序分配（第 1 人 237、第 2 人 238……），预留上限 548。文本 1–200 字，不能含 `< > & " ' ` \` 与控制符；不写键的武将在详情里点「人物生平」会提示加载失败。本体生平表必须凑齐 237 条，数据包的表是叠加合并的，写多条就显示多条。
 
 ## equipment.json
 

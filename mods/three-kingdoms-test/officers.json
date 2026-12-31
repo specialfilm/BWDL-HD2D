@@ -102,9 +102,9 @@
                     "like":  "马铁",
                     "hp":  75,
                     "war":  72,
-                    "int":  35,
+                    "int":  65,
                     "loyalty":  79,
-                    "virtue":  64,
+                    "virtue":  74,
                     "exp":  0,
                     "soldiers":  0,
                     "weapon":  0,
@@ -6711,7 +6711,7 @@
                                 }
                  },
                  {
-                     "officer":  "董荼奴",
+                     "officer":  "董荼那",
                      "troops":  {
                                     "soldier":  "hillman",
                                     "cavalry":  "elephant"

@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { unitTex, canvasTex, rng } from './pixel.js';
-import { backdrop, lightShafts, slash, sparkBurst, dustPuff, flare, flames, embers, glowTex, animate as fxAnimate, skyLit, drop, release, shakeOffset } from './fx.js';
+import { backdrop, lightShafts, slash, sparkBurst, dustPuff, flare, flames, embers, glowTex, animate as fxAnimate, skyLit, drop, release, shakeOffset, hazeBack } from './fx.js';
 import { seasonalize } from './seasons.js';
 import { seasonEnv } from './seasonenv.js';
 import { buildTerrain, dressBoard, azureWaterTex, vnoise } from './diorama.js';
@@ -108,7 +108,8 @@ function troopLit(material, texel, face, line) {
 
 export function createTacticalView(T, sprites) {
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog('#d9c6a6', 26, 70);
+  const FOG = { near: 26, far: 70, dist: 25 };
+  scene.fog = new THREE.Fog('#d9c6a6', FOG.near, FOG.far);
   const camera = new THREE.PerspectiveCamera(30, 1, 0.3, 160);
   const sun = new THREE.DirectionalLight('#ffd49c', 2.9); sun.position.copy(SUN); sun.castShadow = true;
   sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 14, bottom: -14, far: 60 });
@@ -120,7 +121,8 @@ export function createTacticalView(T, sprites) {
   // The war's month and place (setPlace): light, sky and weather here, the ground recoloured in ground().
   const env = seasonEnv(scene, { sun, back: rim, hemi, sunK: 0.8, hemiK: 0.95, snowH: 0.6, patch: 0.3, ring: [64, 3] });
   env.backdrop(sky);
-  const blast = blastRig(scene); // 爆炎 (src/blastfx.js), made once and compiled with each field
+  const paceAnim = (ms, update, done) => (held ? fxAnimate : animate)(ms, update, done);
+  const blast = blastRig(scene, { anim: paceAnim }); // 爆炎 (src/blastfx.js), made once and compiled with each field
   const guandao = guandaoRig(scene); // 青龙偃月 (src/guandaofx.js)
   let _spearTex = null, _swordHTex = null, _swordVTex = null, _lvbuTex = null, _zhaoyunTex = null, _zhugeTex = null;
   const _swordFlashTex = canvasTex(128, 128, (g) => {
@@ -388,7 +390,8 @@ export function createTacticalView(T, sprites) {
     const el = document.createElement('div'); el.className = `tk ${look} ${u.kind}`;
     // Every tag lies at the unit's feet: no height over a general clears them all (a chariot's canopy, a raised blade), and nothing may cover his head.
     const lab = new CSS2DObject(el); lab.position.y = 0.05; g.add(lab);
-    g.position.set(wx(u.x), u.wallGuard ? H0 + WALL_H * 0.8 : cellH(u.x, u.y), wz(u.y)); set.add(g);
+    const onWall = battle?.wallSiege?.hp > 0 && u.x >= 0 && u.y >= 0 && u.x < GW && u.y < GH && battle.map[u.y]?.[u.x] === 5;
+    g.position.set(wx(u.x), onWall ? H0 + WALL_H * 0.8 : cellH(u.x, u.y), wz(u.y)); set.add(g);
     units.set(u, { g, body, el, ring, look, men, alive: [...men], face, last: g.position.clone(), phase: r() * 6, moving: false });
     tag(u);
   }
@@ -498,8 +501,8 @@ export function createTacticalView(T, sprites) {
     switch (ev.type) {
       case 'move': {
         await marching.get(ev.u);
-        const from = v.g.position.clone(), to = new THREE.Vector3(wx(ev.to[0]), cellH(ev.to[0], ev.to[1]), wz(ev.to[1]));
-        turn(v, Math.sign(ev.to[0] - ev.from[0]), Math.sign(ev.to[1] - ev.from[1]));
+        const onToWall = battle?.wallSiege?.hp > 0 && ev.to[0] >= 0 && ev.to[1] >= 0 && ev.to[0] < GW && ev.to[1] < GH && battle.map[ev.to[1]]?.[ev.to[0]] === 5;
+        const from = v.g.position.clone(), to = new THREE.Vector3(wx(ev.to[0]), onToWall ? H0 + WALL_H * 0.8 : cellH(ev.to[0], ev.to[1]), wz(ev.to[1]));
         if (ev.u.kind === 'cav' || ev.u.kind === 'gen') hooks.sfx?.('sfx-step');
         v.moving = true;
         const step = animate(d(150), (k) => { v.g.position.lerpVectors(from, to, ease(k)); }).then(() => {
@@ -670,7 +673,7 @@ export function createTacticalView(T, sprites) {
       if (!ev.center) { await blast.play({ from, to, d, dud: true }); return; }
       clash(to);
       await blast.play({ from, to, d, shake: (k) => { shake = Math.max(shake, k); },
-        onBurst: () => { hooks.sfx?.('sfx-blast'); for (const h of ev.hits) { popup(`-${h.dmg}`, posOf(h.u).clone().setY(1.2), units.get(h.u).look); flash(h.u); reel(h.u); tag(h.u); if (h.u.dead || h.u.out) kill(h.u, { fade: h.u.kind === 'gen' && battle.side[h.u.side].fate !== 'dead' }); } } });
+        onBurst: () => { for (const h of ev.hits) { popup(`-${h.dmg}`, posOf(h.u).clone().setY(1.2), units.get(h.u).look); flash(h.u); reel(h.u); tag(h.u); if (h.u.dead || h.u.out) kill(h.u, { fade: h.u.kind === 'gen' && battle.side[h.u.side].fate !== 'dead' }); } } });
       await sleep(d(200));
     } else if (ev.id === 'guandao' && ev.dir) {
       freeze();
@@ -930,6 +933,7 @@ export function createTacticalView(T, sprites) {
       cam.pos.lerp(target, 1 - Math.exp(-dt * 3)); // eased by time, the same at 30 and 144 fps
       camera.position.copy(cam.pos);
       camera.lookAt(cam.look);
+      hazeBack(scene.fog, FOG, cam.pos.distanceTo(cam.look) - FOG.dist);
       if (camera.view) camera.clearViewOffset();
       if (hud) {
         camera.updateMatrixWorld();

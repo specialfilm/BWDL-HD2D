@@ -64,7 +64,14 @@ export class Audio {
   ensureCtx() {
     if (this.ctx) return;
     this.ctx = new AudioContext();
-    this.master = this.ctx.createGain(); this.master.gain.value = this.muted ? 0 : 0.5; this.master.connect(this.ctx.destination);
+    this.limiter = this.ctx.createDynamicsCompressor();
+    this.limiter.threshold.value = -4;
+    this.limiter.knee.value = 6;
+    this.limiter.ratio.value = 12;
+    this.limiter.attack.value = 0.003;
+    this.limiter.release.value = 0.12;
+    this.limiter.connect(this.ctx.destination);
+    this.master = this.ctx.createGain(); this.master.gain.value = this.muted ? 0 : 0.5; this.master.connect(this.limiter);
     this.musicGain = this.ctx.createGain(); this.musicGain.gain.value = 0.9 * level(this.volume); this.musicGain.connect(this.master);
     this.sfxGain = this.ctx.createGain(); this.sfxGain.gain.value = level(this.sfxVolume); this.sfxGain.connect(this.master); // every sound effect, under its own slider
     this.ambientGain = this.ctx.createGain(); this.ambientGain.gain.value = level(this.ambientVolume); this.ambientGain.connect(this.master);

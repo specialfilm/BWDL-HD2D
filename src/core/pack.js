@@ -10,7 +10,8 @@ import { CITY_LAYOUT_PACK } from '../citylayout.js';
 import { normalizeTerrainLayout } from '../terrainlayout.js';
 
 export const PACK_FORMAT = 1; // pack.json "game": the layout of the files below
-export const PACK_FILES = ['cities.json', 'roads.json', 'factions.json', 'officers.json', 'equipment.json', 'terrain-layout.json', 'rules.json']; // all optional; pack.json is required
+export const PACK_FILES = ['cities.json', 'roads.json', 'factions.json', 'officers.json', 'equipment.json', 'terrain-layout.json', 'rules.json', 'officer-biographies.json']; // all optional; pack.json is required
+export const PACK_OFFICER_BIO_MAX = 548; // highest officer id a pack's officer-biographies.json may key (original 0–236 keep theirs in data/officer-biographies.json)
 export const FIRST_MOD_FACTION = 8; // id 7 remains NONE; territory colors expand for the added factions
 const NONE = 7;
 export const TIERS = ['capital', 'major', 'county', 'pass'];
@@ -481,6 +482,24 @@ export function mergePack(base, pack, opts = {}) {
     } else { if (o.faction != null) err(where, 'faction 只用于 appear 为 join；开局所属由所在城决定'); rec.city = o.city == null ? (err(where, 'city 必填'), null) : cityRef(where, o.city); }
     d.officers.push(rec);
   });
+
+  const bioFile = list('officer-biographies.json', pack['officer-biographies'], 'object');
+  const officerBiographies = {};
+  for (const [key, text] of Object.entries(bioFile)) {
+    const id = Number(key);
+    if (!/^\d+$/.test(key) || !Number.isInteger(id) || id < nOfficers || id > PACK_OFFICER_BIO_MAX) {
+      err('officer-biographies.json', `键「${key}」应为数据包武将的 ID（${nOfficers}–${PACK_OFFICER_BIO_MAX} 的整数）`);
+    } else if (id >= d.officers.length) {
+      err('officer-biographies.json', `武将 ${id} 不在本数据包中`);
+    } else if (typeof text !== 'string' || !text.trim()) {
+      err('officer-biographies.json', `武将 ${id} 的生平应为非空文本`);
+    } else if (!SAFE_TEXT.test(text)) {
+      err('officer-biographies.json', `武将 ${id} 的生平含不允许的字符`);
+    } else {
+      officerBiographies[id] = text.trim();
+    }
+  }
+  d.officerBiographies = officerBiographies;
 
   // New cities borrow the map and formations from `like`; battlefield facilities follow each city's own facilities.
   addCities.forEach((c, i) => {

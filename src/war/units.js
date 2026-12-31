@@ -12,7 +12,7 @@ import { genericArt } from '../core/pack.js';
 import { markFigure, tween } from './shared.js';
 
 export function makeUnits(wv) {
-  const { field, human, sprites, scene, camera, sun, wx, wz, topY, r, vsigns, LANDMARK_KEEP } = wv;
+  const { field, human, sprites, scene, camera, sun, wx, wz, walkY, r, vsigns, LANDMARK_KEEP } = wv;
   // --- Units: a star officer rides in his own strip; anyone else as his side's general, the player's side
   // blue-green, the enemy red (the tags and the see-through silhouettes keep the sides' colours either way). ---
   const look = (side) => (side === human || (!human && side === 'att') ? 'attacker' : 'defender');
@@ -110,7 +110,7 @@ export function makeUnits(wv) {
     place(u); faceFoes(u); tag(u);
     if (wv.tacticalOn) roundelShow(u, views.get(u), true);
   }
-  function place(u) { views.get(u).g.position.set(wx(u.x), topY(u.x, u.y), wz(u.y)); }
+  function place(u) { views.get(u).g.position.set(wx(u.x), walkY(u.x, u.y), wz(u.y)); }
   // Standing, a general faces the enemy: toward the middle of the other army, along whichever board axis is nearer that way.
   // His heading is in the board's own frame (play.js pose() reads it against the camera each frame). It once was a fixed +x
   // for the attacker and −x for the defender, which at two of the four opening angles (pickYaw) turned both armies'

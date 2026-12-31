@@ -1,4 +1,4 @@
-﻿﻿/* Colours the 战略地图 changes with the season (body[data-season], below); registered so they can ease as the month turns. */
+﻿﻿﻿﻿﻿/* Colours the 战略地图 changes with the season (body[data-season], below); registered so they can ease as the month turns. */
 @property --panel { syntax: "<color>"; inherits: true; initial-value: rgba(22, 15, 10, .9); }
 @property --lacquer { syntax: "<color>"; inherits: true; initial-value: #1a120c; }
 @property --lacquer-95 { syntax: "<color>"; inherits: true; initial-value: rgba(26, 18, 12, .95); }
@@ -952,9 +952,9 @@ body[data-screen=strategy] .shade > .modal {
 .dg-left { left: 0; top: 0; bottom: 0; width: 20px; background: url(../assets/ui/cmd-darkgold/a5.webp) left top / 20px auto repeat-y; }
 .dg-right { right: 0; top: 0; bottom: 0; width: 20px; background: url(../assets/ui/cmd-darkgold/a5.webp) left top / 20px auto repeat-y; }
 /* 顶部额饰 a3：旋转180度，和窗口上沿连在一起 */
-.dg-crest { position: absolute; top: -2px; left: 50%; transform: translateX(-50%) rotate(180deg); width: 120px; height: 24px; background: url(../assets/ui/cmd-darkgold/a3.webp) center / 100% 100% no-repeat; pointer-events: none; z-index: 4; }
+.dg-crest { position: absolute; top: 0; left: 50%; transform: translateX(-50%) rotate(180deg); width: 120px; height: 24px; background: url(../assets/ui/cmd-darkgold/a3.webp) center / 100% 100% no-repeat; pointer-events: none; z-index: 4; }
 /* 底部额饰 a3：不旋转，和上边框方向相反 */
-.dg-crest-bottom { position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%); width: 120px; height: 24px; background: url(../assets/ui/cmd-darkgold/a3.webp) center / 100% 100% no-repeat; pointer-events: none; z-index: 4; }
+.dg-crest-bottom { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 120px; height: 24px; background: url(../assets/ui/cmd-darkgold/a3.webp) center / 100% 100% no-repeat; pointer-events: none; z-index: 4; }
 /* 四角云纹 a1：盖在交接处 */
 .dg-corner { position: absolute; width: 60px; height: 60px; background: url(../assets/ui/cmd-darkgold/a1.webp) center / 100% 100% no-repeat; pointer-events: none; z-index: 3; }
 .dg-nw { top: 0; left: 0; }
@@ -1187,6 +1187,7 @@ body[data-screen=strategy] .modal:has(> .wiki) .wikistates .btn small { color: #
 .warmini.shut canvas, .warmini.shut .warmini-edge { display: none; } .warmini.shut .warmini-head { margin: 0; }
 .waredges { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
 .waredge { position: absolute; transform: translate(-50%, -50%); width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 2px solid #f4efe2; color: #fff; font: 700 15px/26px "Noto Serif SC", serif; text-align: center; text-shadow: 0 1px 2px #000; cursor: pointer; pointer-events: auto; box-shadow: 0 1px 6px #000a; }
+.waredge .wr-star { position: absolute; top: -5px; right: -5px; color: #ffd75a; font: 700 15px/1 "Noto Serif SC", serif; text-shadow: 0 1px 3px #000; }
 .waredge.ours { background: #2f5cc4; } .waredge.theirs { background: #b8322c; }
 .waredge i { position: absolute; left: 50%; top: 50%; width: 0; height: 0; border: 6px solid transparent; border-left-color: #f4efe2; transform: translate(-50%, -50%) rotate(var(--a)) translateX(21px); pointer-events: none; }
 .waredge[hidden] { display: none; } .warmini[hidden] { display: none; } .warroster[hidden] { display: none; }
@@ -1820,6 +1821,11 @@ body:has(.tq) #ui-top:has(> .shade) { z-index: 15; }
 .ocard-pair .ocard-gear small { display: block; white-space: normal; overflow-wrap: anywhere; }
 .ocard .foot { margin-top: 0; }
 .ocard-main { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.ocard-history { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.ocard-history-panel { box-sizing: border-box; width: 100%; max-height: 240px; overflow: auto; padding: 9px 11px; border: 1px solid #8b7047; border-radius: 3px; background: rgba(24, 18, 12, .72); color: var(--ink); }
+.ocard-history-panel[hidden] { display: none; }
+.ocard-history-panel h5 { margin: 0 0 5px; color: var(--hud-title); font-size: 15px; }
+.ocard-history-panel p { margin: 0; line-height: 1.7; white-space: pre-wrap; }
 .ocard-info:has(.ocard-tab-panel[data-view="equipment"]) .ocard-main { display: flex; flex-direction: column; align-items: stretch; }
 .ocard:has(.ocard-tab-panel[data-view="equipment"]) { grid-template-rows: auto auto; }
 .ocard:has(.ocard-tab-panel[data-view="equipment"]) > .ocard-info { grid-column: 2; grid-row: 1; }
@@ -1971,6 +1977,15 @@ body[data-screen=strategy] .shade > .modal:has(.ocard) {
   box-shadow: 0 10px 32px #000b;
 }
 body:not(.phone)[data-screen=strategy][data-season=s0] .shade > .modal:has(.ocard) { background-color: #F6F2E6; }
+body[data-screen=strategy] .shade > .modal:has(.ocard) .ocard-history-panel {
+  background-color: #F6F2E6;
+  background-image: url("../assets/ui/parchment.webp");
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  color: var(--ink);
+}
+body[data-screen=strategy] .shade > .modal:has(.ocard) .ocard-history-panel h5 { color: inherit; }
 body[data-screen=strategy] .shade > .modal:has(.ocard) > h3 { color: var(--hud-title); }
 body[data-screen=strategy] .shade > .modal:has(.ocard) .ocard-tabs .btn { color: var(--ink); background: linear-gradient(rgba(248, 239, 218, .72), rgba(226, 209, 178, .78)); border: 1px solid rgba(133, 92, 48, .72); }
 body[data-screen=strategy] .shade > .modal:has(.ocard) .ocard-tabs .btn.on { background: linear-gradient(rgba(255, 246, 225, .92), rgba(224, 197, 151, .88)); border-color: var(--gold); box-shadow: inset 0 0 0 1px rgba(112, 73, 31, .55); }
@@ -3802,27 +3817,38 @@ body:not(.phone) .setup-screen .ruler-frame { inset: 0; width: 100%; height: 100
   .setup-screen { --ruler-card-height: min(34vh, 250px); --ruler-card-width: min(17.8vh, 140px); }
 }
 
-/* 所有弹窗确认/取消/关闭按钮：c1-c4 四态 */
-body[data-screen=strategy] .shade > .modal .foot .btn,
-body[data-screen=strategy] .shade > .modal .ocard-footer .btn {
+/* 所有弹窗确认/取消/关闭按钮：c1-c4 四态（不限屏幕：战场的退却/战后安置/败北弹窗同样套用） */
+.shade > .modal .foot .btn,
+.shade > .modal .ocard-footer .btn {
   background: url("../assets/ui/cmd-darkgold/c1.webp") center / 100% 100% no-repeat !important;
   border: 0 !important;
+  box-shadow: none !important;
   color: #2a1f10 !important;
   font-weight: 700;
   min-width: 88px;
   padding: 8px 18px;
 }
-body[data-screen=strategy] .shade > .modal .foot .btn:hover:not(:disabled),
-body[data-screen=strategy] .shade > .modal .ocard-footer .btn:hover:not(:disabled) {
+/* 确定/主操作按钮用更深的 c3 底，与取消的浅色 c1 区分；两个按钮都用深色字体 */
+.shade > .modal .foot .btn.primary,
+.shade > .modal .ocard-footer .btn.primary {
+  background: url("../assets/ui/cmd-darkgold/c3.webp") center / 100% 100% no-repeat !important;
+  color: #2a1f10 !important;
+}
+.shade > .modal .foot .btn:hover:not(:disabled),
+.shade > .modal .ocard-footer .btn:hover:not(:disabled) {
   background: url("../assets/ui/cmd-darkgold/c2.webp") center / 100% 100% no-repeat !important;
   color: #1a1208 !important;
 }
-body[data-screen=strategy] .shade > .modal .foot .btn:active,
-body[data-screen=strategy] .shade > .modal .ocard-footer .btn:active {
-  background: url("../assets/ui/cmd-darkgold/c3.webp") center / 100% 100% no-repeat !important;
+.shade > .modal .foot .btn.primary:hover:not(:disabled),
+.shade > .modal .ocard-footer .btn.primary:hover:not(:disabled) {
+  color: #1a1208 !important;
 }
-body[data-screen=strategy] .shade > .modal .foot .btn:disabled,
-body[data-screen=strategy] .shade > .modal .ocard-footer .btn:disabled {
+.shade > .modal .foot .btn:active,
+.shade > .modal .ocard-footer .btn:active {
+  background: url("../assets/ui/cmd-darkgold/c4.webp") center / 100% 100% no-repeat !important;
+}
+.shade > .modal .foot .btn:disabled,
+.shade > .modal .ocard-footer .btn:disabled {
   background: url("../assets/ui/cmd-darkgold/c4.webp") center / 100% 100% no-repeat !important;
   color: #8a7a6a !important;
 }

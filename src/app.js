@@ -1072,7 +1072,7 @@ function padCycle(d) {
 }
 
 // The war camera frames units between the top bar and the bottom panels, measured as they change.
-let insetTick = 0;
+let insetSig = '';
 // The foe's compare card is a transient strip floating over the bottom band (pointer-events: none): counting it would slide the board each time the pointer crosses an enemy.
 function frameWar() {
   const bar = $('.warbar'), lows = $$('.unitpanel:not(.compare), .wardock').filter((e) => e.offsetParent);
@@ -1117,8 +1117,12 @@ renderer.setAnimationLoop((t) => {
   const dt = Math.min(0.05, clock.getDelta());
   if (held.size) { const v = dt * 14, k = (c) => (held.has(c) ? 1 : 0); mode.pan?.((k('d') - k('a')) * v, (k('s') - k('w')) * v); }
   mode.update(dt); setProfile();
-  if (mode === war) { warNav?.update(dt, { blocked: blocking() || dialogOpen() }); warRoster?.update(); }
-  if (mode === war && ++insetTick % 15 === 0) frameWar();
+  if (mode === war) {
+    warNav?.update(dt, { blocked: blocking() || dialogOpen() });
+    warRoster?.update();
+    const wSig = `${innerWidth}x${innerHeight}:${document.body.classList.contains('cine') ? 1 : 0}:${war.flat ? 1 : 0}:${war.st.deploying ? 1 : 0}:${war.st.sel ? 1 : 0}:${document.querySelector('.unitpanel:not(.compare)') ? 1 : 0}:${document.querySelector('.wardock') ? 1 : 0}:${document.querySelector('.warbar') ? 1 : 0}`;
+    if (wSig !== insetSig) { insetSig = wSig; frameWar(); }
+  }
   if (mode === war && !war.flat) for (const el of $$('.unitacts')) el.place?.(false); // the 3D camera moves: the commands follow their general
   if (mode === strategy && document.body.dataset.screen === 'title') strategy.orbit(-dt * 18, 0);
   if (scenic && !scenicStillFits()) setScenic(false);
@@ -2801,6 +2805,61 @@ function officerRadar(id) {
       svg('g', { class: 'radar-labels' }, ...dimensions.map((dimension, index) =>
         svg('text', { x: labels[index][0], y: labels[index][1], 'text-anchor': labels[index][2], class: 'radar-label' }, document.createTextNode(dimension.label))))));
 }
+let officerBiographiesPromise = null;
+function loadOfficerBiographies() {
+  if (!officerBiographiesPromise) {
+    officerBiographiesPromise = fetch('data/officer-biographies.json', { cache: 'no-store' })
+      .then((response) => {
+        if (!response.ok) throw new Error(`data/officer-biographies.json: ${response.status}`);
+        return response.json();
+      })
+      .then((data) => {
+        if (Object.keys(data ?? {}).length < 237 || Object.values(data).some((text) => typeof text !== 'string' || !text.trim())) {
+          throw new Error('武将生平数据不完整');
+        }
+        return { ...data, ...(D?.officerBiographies ?? {}) };
+      })
+      .catch((error) => {
+        officerBiographiesPromise = null;
+        throw error;
+      });
+  }
+  return officerBiographiesPromise;
+}
+function officerBiographyPanel(id) {
+  let open = false, loaded = false;
+  const text = h('p', {}, '展开查看人物生平。');
+  const panel = h('aside', { class: 'ocard-history-panel', id: `officer-history-${id}`, hidden: true },
+    h('h5', {}, '人物生平'), text);
+  const button = h('button', {
+    type: 'button',
+    class: 'btn mini history-toggle',
+    'aria-expanded': 'false',
+    'aria-controls': `officer-history-${id}`,
+    onclick: async (event) => {
+      const toggle = event.currentTarget;
+      open = !open;
+      panel.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.textContent = open ? '收起生平' : '人物生平';
+      if (!open || loaded) return;
+      toggle.disabled = true;
+      text.textContent = '生平加载中…';
+      try {
+        const data = await loadOfficerBiographies();
+        if (typeof data[id] !== 'string' || !data[id].trim()) throw new Error(`武将 ${id} 生平缺失`);
+        text.textContent = data[id];
+        loaded = true;
+      } catch (error) {
+        console.warn(`${name(id)}人物生平读取失败`, error);
+        text.textContent = '生平加载失败，请重试。';
+      } finally {
+        toggle.disabled = false;
+      }
+    },
+  }, '人物生平');
+  return h('section', { class: 'ocard-history' }, button, panel);
+}
 function officerSheet(id, { live = null, foot = null, summon = false } = {}) {
   const o = g.officers[id], d = D.officers[id], eq = D.equipment, f = live?.faction ?? G.factionOf(g, id);
   const weaponId = G.equipmentOfKind(o, 'weapon'), armorId = G.equipmentOfKind(o, 'armor'), w = eq[weaponId], a = eq[armorId];
@@ -2971,6 +3030,7 @@ function officerSheet(id, { live = null, foot = null, summon = false } = {}) {
     h('span', {}, h('em', {}, k)),
     h('div', { class: 'track' }, h('i', { style: { width: `${Math.max(0, Math.min(100, (100 * v) / max))}%` } })),
     h('b', {}, max === 100 ? v : `${v}/${max}`));
+  const biography = officerBiographyPanel(id);
   const equipmentInfo = (itemId) => equipmentDescription(eq[itemId]);
   const attributeMeters = () => [
     meter('体力', currentHp(), G.maxHp(o, id), currentHp() < G.maxHp(o, id) / 2 ? 'low' : ''),
@@ -2998,6 +3058,7 @@ function officerSheet(id, { live = null, foot = null, summon = false } = {}) {
         h('div', { class: 'ocard-header' }, h('h4', { class: 'ocard-name' },
           h('span', {}, name(id)), h('small', { class: 'ocard-id' }, `ID ${id}`), toggleHalfbody)),
         h('div', { class: 'ocard-tags' }, h('span', { class: 'owner' }, '已故'), h('span', { class: 'tagc' }, `等级 ${o.level}`)),
+        biography,
         h('div', { class: 'ocard-attributes summon-attributes' }, ...attributeMeters()),
         h('p', { class: 'hint ocard-footer-note summon-origin' }, origin)),
       h('div', { class: 'summon-equipment' }, ...equipmentSlots));
@@ -3236,7 +3297,8 @@ function officerSheet(id, { live = null, foot = null, summon = false } = {}) {
     !live ? tabPanel : h('div', { class: 'stats ocard-gear' },
       h('div', {}, h('span', {}, '兵数'), h('b', {}, soldiers)), h('div', {}, h('span', {}, '经验'), h('b', {}, expText(o))),
       h('div', {}, h('span', {}, '武器'), h('b', {}, w ? h('img', { class: 'eqi', src: equipIcon(weaponId), alt: '' }) : null, `${w?.name ?? '—'}`, w ? h('small', {}, ` ${equipmentInfo(weaponId)}`) : null)),
-      h('div', {}, h('span', {}, '其他装备'), h('b', {}, a ? h('img', { class: 'eqi', src: equipIcon(armorId), alt: '' }) : null, `${a?.name ?? '—'}`, a ? h('small', {}, ` ${equipmentInfo(armorId)}`) : null))));
+      h('div', {}, h('span', {}, '其他装备'), h('b', {}, a ? h('img', { class: 'eqi', src: equipIcon(armorId), alt: '' }) : null, `${a?.name ?? '—'}`, a ? h('small', {}, ` ${equipmentInfo(armorId)}`) : null))),
+    biography);
   const debut = G.debutInfo(id), wait = o.status === G.UNAPPEARED && talentMode === 'all' ? waitText(id) : null;
   const footerNote = !live ? h('p', { class: 'hint ocard-footer-note' },
     debut.kind === 'hidden' ? debutText(id) : `${d.year}年登场`,

@@ -64,14 +64,22 @@ const houseTex = px(32, 16, (g) => {
   g.fillStyle = '#2e2016'; g.fillRect(5, 8, 5, 7); g.fillStyle = '#5a3e26'; g.fillRect(6, 9, 3, 6);
   g.fillStyle = '#3a2a1c'; g.fillRect(20, 3, 6, 3); g.fillStyle = '#8a6a40'; g.fillRect(22, 3, 1, 3); g.fillRect(24, 3, 1, 3);
 });
-const stoneTex = px(16, 16, (g) => {
-  g.fillStyle = '#857a64'; g.fillRect(0, 0, 16, 16);
-  const r = rng(3);
-  for (let y = 0; y < 16; y += 4) for (let x = (y / 4) % 2 ? -4 : 0; x < 16; x += 8) {
-    g.fillStyle = ['#7a705c', '#8e836c', '#9a8f76'][(r() * 3) | 0]; g.fillRect(x + 1, y + 1, 7, 3);
-    g.fillStyle = '#a89c82'; g.fillRect(x + 1, y + 1, 7, 1);
+// High-res brick wall texture: 64x64 with staggered brick rows, subtle color variation, dark mortar lines.
+const stoneTex = px(64, 64, (g) => {
+  g.fillStyle = '#6a6054'; g.fillRect(0, 0, 64, 64); // mortar base
+  const r = rng(7);
+  const brickH = 8, brickW = 16;
+  for (let y = 0; y < 64; y += brickH) {
+    const offset = (y / brickH) % 2 ? brickW / 2 : 0;
+    for (let x = offset - brickW; x < 64; x += brickW) {
+      const shade = r();
+      const c = shade < 0.25 ? '#7a7060' : shade < 0.5 ? '#857a6a' : shade < 0.75 ? '#908575' : '#9a8f80';
+      g.fillStyle = c; g.fillRect(x + 1, y + 1, brickW - 2, brickH - 2);
+      g.fillStyle = '#b0a595'; g.fillRect(x + 1, y + 1, brickW - 2, 1); // lit top edge
+      g.fillStyle = '#5a5044'; g.fillRect(x + 1, y + brickH - 2, brickW - 2, 1); // shadow bottom
+    }
   }
-  g.fillStyle = '#4e463a'; for (let y = 0; y < 16; y += 4) g.fillRect(0, y, 16, 1);
+  g.fillStyle = '#4e463a'; for (let y = 0; y < 64; y += brickH) g.fillRect(0, y, 64, 1); // mortar lines
 });
 const earthTex = px(16, 16, (g) => { // rammed-earth courtyard wall
   const r = rng(4); g.fillStyle = '#9a7e58'; g.fillRect(0, 0, 16, 16);

@@ -271,11 +271,11 @@ export function makeInteract(wv) {
       st.peek = u ?? null;
       return showOptions();
     }
-    // The first wall click inspects the siege; a second click on that wall starts the attack.
-    if (!u && field.isWallCell(x, y)) {
+    // 城墙格（含上面站着防守武将的）：第一次点查看，第二次点发起城墙战；站上城墙的防守武将即为本场守将
+    if (field.isWallCell(x, y) && !(st.sel?.side === 'def' && st.reach?.dist.has(x + ',' + y))) {
       if (st.wallPeek?.x === x && st.wallPeek.y === y && st.sel?.side === 'att' && field.isWallAdjacent(st.sel, x, y)) {
         st.wallPeek = null;
-        return attackWall(st.sel);
+        return attackWall(st.sel, { x, y });
       }
       st.wallPeek = { x, y }; st.peek = null;
       return showOptions();
@@ -330,10 +330,10 @@ export function makeInteract(wv) {
     st.strike = null; st.ask = null;
     st.busy = false; if (a.gone || a.side !== human) st.sel = null; showOptions(); stage(); wv.check(); // back on the map: the input that closed the report acts on nothing here (D32 §9.3)
   }
-  async function attackWall(a = st.sel) {
+  async function attackWall(a = st.sel, wallCell = null) {
     if (!a || st.busy || field.over) return;
     st.wallPeek = null;
-    const res = field.attackWall(a);
+    const res = field.attackWall(a, wallCell);
     if (!res.battle) { ui.log(`<em>${res.msg}</em>`); return showOptions(); }
     st.peek = null; st.last = null; wv.lock();
     await wv.playAttack(a, res.d, res); hud();

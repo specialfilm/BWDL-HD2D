@@ -125,6 +125,7 @@ export class Field {
         this.units.push({ id, side, x: pos[0], y: pos[1], role, home: role, commander: k === 0, gone: false, ap: 0 });
       });
     }
+
     this.pool = { att: 0, def: 0 };
     this.day = 1; this.turn = 'att'; this.over = null; this.log = [];
     this.recover();
@@ -165,13 +166,35 @@ export class Field {
     this.wallSiege = structuredClone(wallSiege);
     const [cx, cy] = this.castle(), cells = [];
     for (let y = cy - 2; y <= cy + 2; y++) for (let x = cx - 2; x <= cx + 2; x++) {
-      if (this.inside(x, y) && Math.max(Math.abs(x - cx), Math.abs(y - cy)) === 2) cells.push({ x, y });
+      if (this.inside(x, y) && Math.max(Math.abs(x - cx), Math.abs(y - cy)) === 2 && !(Math.abs(x - cx) === 2 && Math.abs(y - cy) === 2)) cells.push({ x, y });
     }
     this.siegeCenter = { x: cx, y: cy };
     this.wallCells = cells;
     this.wallSet = new Set(cells.map(({ x, y }) => `${x},${y}`));
+    // 自动部署：把部分防守方挪到朝向进攻方的城墙上，依托城墙加成驻守堵口
+    const [cx2, cy2] = this.castle();
+    const attUnits = this.units.filter((u) => u.side === 'att' && !u.gone);
+    if (attUnits.length && cells.length && !this.units.some((u) => u.wallDef)) {
+      const attCx = attUnits.reduce((s, u) => s + u.x, 0) / attUnits.length;
+      const attCy = attUnits.reduce((s, u) => s + u.y, 0) / attUnits.length;
+      // 只保留朝向进攻方那半平面的城墙格，再按离进攻方阵心由近到远排序，离进攻点最近的格子优先分配防守
+      const facing = cells
+        .filter(({ x, y }) => (x - cx2) * (attCx - cx2) + (y - cy2) * (attCy - cy2) >= 0)
+        .sort((a, b) => ((a.x - attCx) ** 2 + (a.y - attCy) ** 2) - ((b.x - attCx) ** 2 + (b.y - attCy) ** 2));
+      const defenders = this.units.filter((u) => u.side === 'def' && !u.commander && !u.gone);
+      const RESERVE = 2; // 留 2 个在城外主动迎击
+      let fi = 0;
+      defenders.forEach((u, i) => {
+        if (i < RESERVE) return;
+        while (fi < facing.length && this.unitAt(facing[fi].x, facing[fi].y)) fi++;
+        if (fi >= facing.length) return;
+        u.x = facing[fi].x; u.y = facing[fi].y; u.wallDef = true; fi++;
+      });
+    }
+
   }
-  isWallCell(x, y) { return this.wallSiege?.hp > 0 && this.wallSet?.has(`${x},${y}`) === true; }
+  isTowerCell(x, y) { const { x: cx, y: cy } = this.siegeCenter ?? {}; return cx != null && Math.abs(x - cx) === 2 && Math.abs(y - cy) === 2; }
+  isWallCell(x, y) { return this.wallSiege?.hp > 0 && this.wallSet?.has(`${x},${y}`) === true && !this.isTowerCell(x, y); }
   isWallAdjacent(u, x, y) { return Math.abs(u.x - x) + Math.abs(u.y - y) === 1; }
   wallTargets(u) {
     if (!u || u.side !== 'att' || this.turn !== u.side || this.mobility(u) < ATTACK_COST || this.over) return [];
@@ -226,9 +249,9 @@ export class Field {
     }
   }
   cost(u, x, y) {
-    if (this.isWallCell(x, y)) return Infinity;
+    if (this.isWallCell(x, y) && u.side !== 'def') return Infinity;
     const o = this.O(u.id), D = data();
-    const t = this.villages.some((v) => v.x === x && v.y === y) ? PLAIN : this.terr(x, y);
+    const t = this.isWallCell(x, y) || this.villages.some((v) => v.x === x && v.y === y) ? PLAIN : this.terr(x, y);
     return D.rules.move_cost[o.soldiers >= 600 ? 'large' : 'small'][o.army][t];
   }
   reach(u, budget = this.mobility(u)) {
@@ -239,8 +262,7 @@ export class Field {
       if (d > dist.get(x + ',' + y)) continue;
       for (const [dx, dy] of DIRS) {
         const nx = x + dx, ny = y + dy, k = nx + ',' + ny;
-        if (!this.inside(nx, ny) || this.unitAt(nx, ny) || this.isWallCell(nx, ny)) continue;
-        if (u.side === 'def' && false) continue;
+        if (!this.inside(nx, ny) || this.unitAt(nx, ny) || this.isTowerCell(nx, ny) || (this.isWallCell(nx, ny) && u.side !== 'def')) continue;
         const nd = d + this.cost(u, nx, ny);
         if (nd > budget || nd >= (dist.get(k) ?? Infinity)) continue;
         dist.set(k, nd); prev.set(k, x + ',' + y); open.push([nd, nx, ny]);
@@ -290,7 +312,7 @@ export class Field {
 
   // Move along a precomputed path; returns false if the move ends the war (castle).
   move(u, x, y, spent) {
-    if (this.isWallCell(x, y)) return false;
+    if (this.isWallCell(x, y) && u.side !== 'def') return false;
     if (!this.spendMobility(u, spent)) return false;
     u.x = x; u.y = y;
     this.lastAmbush = this.ambushCheck(u);
@@ -302,13 +324,14 @@ export class Field {
   // A duel involving the human side comes back pending; the renderer runs it and calls settle().
   // 白兵 (core/tactical.js). With the human side involved it comes back pending: the renderer runs the
   // battle (player commands one side) and calls settle(); otherwise it is fought out by the AI.
-  attack(a, d, { breachWall = false } = {}) {
+  attack(a, d, { breachWall = false, wallDef = null } = {}) {
     if (!this.spendMobility(a, ATTACK_COST)) return { ok: false, msg: '机动力不足' };
     const humanIn = this.human && (a.side === this.human || d.side === this.human);
     const battle = new Tactical(this.g, a.id, d.id, breachWall ? CASTLE : this.terr(d.x, d.y), this.r, {
       human: humanIn ? (a.side === this.human ? 'a' : 'd') : null,
       factions: { a: this.faction(a.side), d: this.faction(d.side) },
       wallSiege: this.wallSiege?.hp > 0 && (breachWall || this.terr(d.x, d.y) === CASTLE) ? this.wallSiege : null,
+      wallDef: wallDef ? { id: wallDef.id, soldiers: wallDef.soldiers ?? this.O(wallDef.id).soldiers } : null,
     });
     const res = { battle, wallAttack: breachWall, d };
     res.settle = () => {
@@ -322,11 +345,17 @@ export class Field {
     if (humanIn) res.pending = battle; else res.auto();
     return res;
   }
-  attackWall(a) {
-    if (!this.wallTargets(a).length) return { ok: false, msg: '没有可攻击的相邻城墙，或机动力不足' };
-    const d = this.side('def').find((u) => this.terr(u.x, u.y) === CASTLE) ?? this.side('def')[0];
+  attackWall(a, wallCell = null) {
+    const targets = this.wallTargets(a);
+    if (!targets.length) return { ok: false, msg: '没有可攻击的相邻城墙，或机动力不足' };
+    // 没指定城墙格时，取攻击者相邻的城墙格（通常只有一个），直接判断这格上站没站防守武将
+    if (!wallCell) wallCell = targets[0];
+    let d = this.side('def').find((u) => this.terr(u.x, u.y) === CASTLE) ?? this.side('def')[0];
+    let wallDef = null;
+    const occupant = this.unitAt(wallCell.x, wallCell.y);
+    if (occupant && occupant.side === 'def') { wallDef = occupant; d = occupant; }
     if (!d) return { ok: false, msg: '城内没有守军' };
-    return this.attack(a, d, { breachWall: true });
+    return this.attack(a, d, { breachWall: true, wallDef });
   }
   applySkirmish(a, d, res) {
     for (const [u, info] of [[a, res.a], [d, res.d]]) {
@@ -883,6 +912,26 @@ export class Field {
     const adj = this.adjacentEnemies(u);
     const commanderFoe = this.side(foe).find((e) => e.commander);
     if (s === 'att' && this.wallTargets(u).length) return this.doWallAttack(u);
+    if (u.wallDef && this.wallSiege?.hp > 0) {
+      // 城墙完好：守墙武将依托城墙加成，绝不主动攻击或出城迎敌。只放计策，并在城墙上挪位堵住进攻方，等对方来攻。
+      const special = this.aiStrategy(u, true);
+      if (special) return special;
+      const foes = this.units.filter((e) => e.side === 'att' && !e.gone);
+      if (foes.length && this.mobility(u) > 0) {
+        const fcx = foes.reduce((s, e) => s + e.x, 0) / foes.length;
+        const fcy = foes.reduce((s, e) => s + e.y, 0) / foes.length;
+        let best = null, bestScore = -Infinity;
+        for (const [sx, sy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+          const nx = u.x + sx, ny = u.y + sy;
+          if (!this.inside(nx, ny) || !this.isWallCell(nx, ny) || this.unitAt(nx, ny)) continue;
+          const score = -((nx - fcx) ** 2 + (ny - fcy) ** 2);
+          if (score > bestScore) { bestScore = score; best = { x: nx, y: ny }; }
+        }
+        const curScore = -((u.x - fcx) ** 2 + (u.y - fcy) ** 2);
+        if (best && bestScore > curScore) return this.approach(u, best);
+      }
+      return null;
+    }
     const special = this.aiStrategy(u, true);
     if (special) return special;
     // A nearby recruitable foe is an opportunity for every role, including units that otherwise only move or attack.
@@ -991,7 +1040,7 @@ export class Field {
   // original quirk), first affordable free cell wins and the estimate is what gets paid. Role 1 units
   // attack an enemy blocking that first affordable step. One cell per decision; the dispatcher comes back.
   aiEstimate(u, x, y) {
-    if (this.isWallCell(x, y)) return Infinity;
+    if (this.isWallCell(x, y) && u.side !== 'def') return Infinity;
     const o = this.O(u.id), t = this.villages.some((v) => v.x === x && v.y === y) ? PLAIN : this.terr(x, y);
     const big = [[3, 5, 5], [4, 4, 4], [2, 3, 3], [5, 6, 3], [5, 3, 6], [6, 6, 6]], small = [[2, 3, 3], [3, 3, 3], [1, 2, 2], [3, 5, 2], [3, 2, 4], [4, 4, 4]];
     return ((o.soldiers & 255) <= 2 ? small : big)[t][ARMY_IDX[o.army]];

@@ -13,7 +13,7 @@ import { tween, STRAT_SCENE, STRAT_CUE, STRAT_FX } from './shared.js';
 import { castRun } from '../core/batch.js';
 
 export function makePlay(wv) {
-  const { ctx, field, audio, ui, human, scene, wx, wz, topY, terr, views, place, removeGone, drop, addUnit, FIGURE, clearMarks, view, focusOn, followPoint,
+  const { ctx, field, audio, ui, human, scene, wx, wz, walkY, terr, views, place, removeGone, drop, addUnit, FIGURE, clearMarks, view, focusOn, followPoint,
     st, hud, sideLabel, showOptions, select, lastCast, showDeploy, refuse, castable } = wv;
   // While the field plays something out, the unit panel's commands are greyed: a menu opened then would act on
   // a pool and a board that are about to change.
@@ -56,7 +56,7 @@ export function makePlay(wv) {
     const v = views.get(u);
     if (!path.length) return place(u);
     const pts = [v.g.position.clone()];
-    for (const [x, y] of path) { const q = new THREE.Vector3(wx(x), topY(x, y), wz(y)); if (q.distanceTo(pts[pts.length - 1]) > 1e-3) pts.push(q); }
+    for (const [x, y] of path) { const q = new THREE.Vector3(wx(x), walkY(x, y), wz(y)); if (q.distanceTo(pts[pts.length - 1]) > 1e-3) pts.push(q); }
     if (pts.length < 2) return place(u);
     const n = path.length, legs = [], at = [0];
     for (let i = 1; i < pts.length; i++) { const dir = pts[i].clone().sub(pts[i - 1]), l = dir.length(); legs.push({ dir: dir.divideScalar(l), flat: dir.clone().setY(0).normalize(), l }); at.push(at[i - 1] + l); }
@@ -90,7 +90,7 @@ export function makePlay(wv) {
       if (follow) followPoint(p);
     });
     // Land on this path's last cell, not wherever the unit stands logically by now (later steps may be queued).
-    const [ex, ey] = path[path.length - 1]; v.g.position.set(wx(ex), topY(ex, ey), wz(ey));
+    const [ex, ey] = path[path.length - 1]; v.g.position.set(wx(ex), walkY(ex, ey), wz(ey));
     // Settle: he reins in, the standing frame, one small sink onto the hooves.
     v.walk = false; v.bill.position.y = 0;
     if (face === 'foes') wv.faceFoes(u); else if (face) v.heading.copy(face);

@@ -17,7 +17,7 @@ import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { unitTex, treeTex, canvasTex, rng } from './pixel.js';
-import { edgeOcclusion, scatterTufts, backdrop, lightShafts, slash, thrust, sparkBurst, dustPuff, ring as groundRing, skyLit, release, shakeOffset, shakeLevel } from './fx.js';
+import { edgeOcclusion, scatterTufts, backdrop, lightShafts, slash, thrust, sparkBurst, dustPuff, ring as groundRing, skyLit, release, shakeOffset, shakeLevel, hazeBack } from './fx.js';
 import { seasonalize } from './seasons.js';
 import { genericArt } from './core/pack.js';
 import { seasonEnv } from './seasonenv.js';
@@ -89,7 +89,8 @@ const resolve = (has, name) => { for (let n = name, i = 0; n && i < 4; n = ALIAS
 
 export function createDuelView(T, sprites = {}, audio) {
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog('#d6c6ae', 24, 75);
+  const FOG = { near: 24, far: 75 };
+  scene.fog = new THREE.Fog('#d6c6ae', FOG.near, FOG.far);
   const camera = new THREE.PerspectiveCamera(30, 1, 0.3, 120);
   const sun = new THREE.DirectionalLight('#ffe2b8', 2.6); sun.position.set(-10, 9, 7); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 12, bottom: -12, far: 60 });
@@ -104,7 +105,14 @@ export function createDuelView(T, sprites = {}, audio) {
   env.backdrop(sky);
   let place = env.set({ month: 2, city: 12 });
 
-  let set = null, cast = [], riders = [], time = 0, shake = 0, flags = [], crew = [];
+  const softShadowTex = canvasTex(64, 64, (g) => {
+    const gr = g.createRadialGradient(32, 32, 1, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(0,0,0,0.48)'); gr.addColorStop(0.55, 'rgba(0,0,0,0.22)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  });
+  softShadowTex.magFilter = softShadowTex.minFilter = THREE.LinearFilter;
+  const ringTextures = new Map();
+  let set = null, cast = [], riders = [], time = 0, shake = 0, flags = [], crew = [], mistTexCache = null;
   const shakeV = new THREE.Vector3();
   let siegeOf = null; // under the walls (setPlace): { color, look } of the castle's holder
   const cam = { pos: new THREE.Vector3(0, 4, 13), look: new THREE.Vector3(0, 0.6, 0) };
@@ -319,6 +327,31 @@ export function createDuelView(T, sprites = {}, audio) {
       x += step(k);
     }
     const m = new THREE.Mesh(mergeGeometries(tiles), mat); m.position.set(0, y0 + h / 2, BACK); m.receiveShadow = true; m.userData = name === base ? { foliage: 'grass' } : { noSeason: true }; g.add(m);
+    mistTexCache ||= (() => {
+      const texture = canvasTex(1, 32, (q) => {
+        const gr = q.createLinearGradient(0, 0, 0, 32);
+        gr.addColorStop(0, 'rgba(255,255,255,0)');
+        gr.addColorStop(0.45, 'rgba(255,255,255,0.22)');
+        gr.addColorStop(0.76, 'rgba(255,255,255,0.50)');
+        gr.addColorStop(0.92, 'rgba(255,255,255,0.18)');
+        gr.addColorStop(1, 'rgba(255,255,255,0)');
+        q.fillStyle = gr; q.fillRect(0, 0, 1, 32);
+      });
+      texture.magFilter = texture.minFilter = THREE.LinearFilter;
+      return texture;
+    })();
+    const mistCfg = name !== base
+      ? { color: '#dce4ee', opacity: 0.72, h: 2.8, z: BACK + 0.65 }
+      : base === 'river'
+        ? { color: '#b8cad8', opacity: 0.38, h: 2.2, z: BACK - 0.15 }
+        : base === 'mount'
+          ? { color: '#9e9480', opacity: 0.62, h: 2.5, z: BACK + 0.55 }
+          : base === 'sand'
+            ? { color: '#c4b08e', opacity: 0.60, h: 2.5, z: BACK + 0.55 }
+            : { color: '#b8c4a8', opacity: 0.72, h: 2.8, z: BACK + 0.65 };
+    const mist = new THREE.Mesh(new THREE.PlaneGeometry(76, mistCfg.h),
+      new THREE.MeshBasicMaterial({ map: mistTexCache, color: mistCfg.color, transparent: true, opacity: mistCfg.opacity, depthWrite: false, fog: true }));
+    mist.position.set(0, y0 + mistCfg.h / 2 - 0.08, mistCfg.z); mist.userData.noSeason = true; g.add(mist);
     seasonalize(g, place);
     return g;
   }
@@ -371,11 +404,21 @@ export function createDuelView(T, sprites = {}, audio) {
       const own = sprites[`officer-${id}`], tex = own || (isFemale(id) && sprites[`female${look}`]) || sprites[look] || unitTex(look), img = tex.image, hh = own ? HERO_H : HERO_H * 0.9;
       body = billboard(tex, (hh * img.width) / img.height, hh, false); body.position.y = hh / 2; body.userData.ax = 0;
     }
-    // A ground ring in the side's colour (as on the 白兵 field) under a soft contact shadow.
-    const ring = new THREE.Mesh(new THREE.RingGeometry(0.72, 0.9, 32), new THREE.MeshBasicMaterial({ color: look === 'attacker' ? '#3f9cff' : '#ff6a4a', transparent: true, opacity: 0.35, depthWrite: false }));
-    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.012; ring.scale.y = 0.45;
-    const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.85, 24), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.25, depthWrite: false }));
-    shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.01; shadow.scale.y = 0.4;
+    const ringColor = look === 'attacker' ? '63,156,255' : '255,106,74';
+    if (!ringTextures.has(look)) {
+      const texture = canvasTex(64, 64, (q) => {
+        const gr = q.createRadialGradient(32, 32, 16, 32, 32, 32);
+        gr.addColorStop(0, `rgba(${ringColor},0)`); gr.addColorStop(0.58, `rgba(${ringColor},0.22)`);
+        gr.addColorStop(0.76, `rgba(${ringColor},0.52)`); gr.addColorStop(0.9, `rgba(${ringColor},0.16)`);
+        gr.addColorStop(1, `rgba(${ringColor},0)`); q.fillStyle = gr; q.fillRect(0, 0, 64, 64);
+      });
+      texture.magFilter = texture.minFilter = THREE.LinearFilter;
+      ringTextures.set(look, texture);
+    }
+    const ring = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.9), new THREE.MeshBasicMaterial({ map: ringTextures.get(look), transparent: true, opacity: 0.72, depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.011; ring.scale.y = 0.45;
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.85, 1.85), new THREE.MeshBasicMaterial({ map: softShadowTex, transparent: true, opacity: 0.85, depthWrite: false }));
+    shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.01; shadow.scale.y = 0.42;
     g.add(body, shadow, ring);
     g.position.set(-dir * 9, 0.25, dir > 0 ? 1.0 : 0.82); scene.add(g);
     const R = { g, body, dir, id, look, strip, meta, unit, cards, shadow, face: dir, home: 0, loop: 'idle', loopT: Math.random() * 600, stride: 0, flash: 0, ring, react: null, hold: 0 };
@@ -924,7 +967,7 @@ export function createDuelView(T, sprites = {}, audio) {
     const run = A.meta.clips.walk, lap = run.reduce((a, f) => a + f[1], 0) * 0.6; // the walk cycle, quickened to a jog
     const go = [-1, 1].map(async (s, i) => {
       const { body } = framePlane(A, unit), g = new THREE.Group();
-      const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.28, 16), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.28, depthWrite: false }));
+      const shadow = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.56), new THREE.MeshBasicMaterial({ map: softShadowTex, transparent: true, opacity: 0.85, depthWrite: false }));
       shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.01; shadow.scale.y = 0.45;
       g.add(body, shadow); scene.add(g); cast.push(g);
       const M = { g, body, cards: [], meta: A.meta, unit, face: 1 };
@@ -973,7 +1016,7 @@ export function createDuelView(T, sprites = {}, audio) {
     // Drawn late and over the ground (onTop), so his sunk bottom rows still show; he writes his depth, so the
     // haze backdrop behind him does not paint over whatever of him rises above the ground's far edge.
     for (const b of [body, c.body]) { b.material.transparent = true; if (lying) onTop(b, 10); }
-    const shadow = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.3, depthWrite: false }));
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: softShadowTex, transparent: true, opacity: 0.85, depthWrite: false }));
     shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.01; shadow.scale.set(A.meta.cell[0] * u * 0.42, 0.32, 1);
     const man = { ...R, g: new THREE.Group(), body, cards: [c], shadow, loop: null, hold: 0, A };
     man.g.add(body, c.body, shadow); man.g.position.copy(R.g.position); scene.add(man.g);
@@ -1052,7 +1095,7 @@ export function createDuelView(T, sprites = {}, audio) {
     if (R.meta) {
       const A = R.strip;
       const { body } = framePlane(A), man = { ...R, g: new THREE.Group(), body, cards: [], loop: null };
-      const shadow = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.3, depthWrite: false }));
+      const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: softShadowTex, transparent: true, opacity: 0.85, depthWrite: false }));
       shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.01; shadow.scale.set(A.meta.cell[0] * unitOf(A.meta) * 0.42, 0.32, 1);
       body.position.y -= (A.meta.rest || 0) * unitOf(A.meta);
       onTop(body, 10);
@@ -1147,6 +1190,7 @@ export function createDuelView(T, sprites = {}, audio) {
       kickV += (-220 * kickX - 13 * kickV) * real; kickX += kickV * real;
       camera.position.copy(cam.pos).sub(cam.look).multiplyScalar(pull).add(cam.look).add(shakeOffset(time, shake, shakeV, 0.5));
       camera.position.x += kickX * shakeLevel(); camera.position.y -= Math.abs(kickX) * 0.25 * shakeLevel();
+      hazeBack(scene.fog, FOG, (pull - 1) * cam.pos.distanceTo(cam.look));
       camera.lookAt(cam.look);
       if (vignette.material.opacity > 0) {
         const d = camera.near * 1.5, h = 2 * d * Math.tan((camera.fov * Math.PI) / 360);
@@ -1171,7 +1215,7 @@ export function createDuelView(T, sprites = {}, audio) {
       const RA = rider(battle.side.a.id, looks.a, 1, battle.side.a.o?.weapon), RD = rider(battle.side.d.id, looks.d, -1, battle.side.d.o?.weapon);
       riders = [RA, RD];
       cast = [...rank(looks.a, n('a'), 1), ...rank(looks.d, n('d'), -1)];
-      release(gone, scene, Object.values(T)); // the last duel's set, riders and ranks
+      release(gone, scene, [...Object.values(T), softShadowTex, ...ringTextures.values(), ...(mistTexCache ? [mistTexCache] : [])]); // the last duel's set, riders and ranks
       performance.measure('duel:build', { start: T0 });
       await warm?.();
       // Stand-off distance: a mid-range riding gap, so both generals meet mid-field.

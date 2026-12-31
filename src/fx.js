@@ -74,6 +74,7 @@ export function backdrop(scene, { radius = 40, y = -2.4, tint = '#d8c8b0', ridge
       g.fillStyle = `rgba(255,248,236,${0.25 + r() * 0.35})`;
       g.beginPath(); g.arc(x, yy, rad, 0, Math.PI * 2); g.fill();
     }
+
   }, { repeat: true });
   cloud.magFilter = THREE.LinearFilter; cloud.repeat.set(3, 3);
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(radius * 4, radius * 4), new THREE.MeshBasicMaterial({ map: cloud, transparent: true, opacity: 0.85, depthWrite: false, color: tint }));
@@ -92,6 +93,12 @@ export function backdrop(scene, { radius = 40, y = -2.4, tint = '#d8c8b0', ridge
   }
   scene.add(ridges);
   return { ridges, update(t) { cloud.offset.set(t * 0.004, t * 0.002); } };
+}
+
+export function hazeBack(fog, { near, far }, back) {
+  const offset = Math.max(0, back);
+  fog.near = near + offset;
+  fog.far = far + offset;
 }
 
 // Soft additive light shafts slanting with the sun.
@@ -159,18 +166,24 @@ export function slash(scene, at, flip, scale = 2.2, anim = animate, tilt = 0.5 +
 }
 
 const sparkTex = canvasTex(8, 8, (g) => { g.fillStyle = '#fff4c0'; g.fillRect(3, 0, 2, 8); g.fillRect(0, 3, 8, 2); g.fillStyle = '#ffffff'; g.fillRect(3, 3, 2, 2); });
-export function sparkBurst(scene, at, n = 40, color = '#ffd070', anim = animate, size = 0.18, map = sparkTex) {
+export const clodTex = canvasTex(8, 8, (g) => {
+  g.fillStyle = '#3b2414'; g.fillRect(2, 1, 4, 5); g.fillRect(1, 2, 6, 4);
+  g.fillStyle = '#6b472b'; g.fillRect(2, 1, 3, 2); g.fillRect(1, 2, 2, 2);
+  g.fillStyle = '#24140a'; g.fillRect(3, 5, 3, 2);
+});
+export function sparkBurst(scene, at, n = 40, color = '#ffd070', anim = animate, size = 0.18, map = sparkTex, opts = {}) {
+  const { blending = THREE.AdditiveBlending, depthTest = map !== glowTex } = opts;
   echo(scene, 'spark', at, { n, color, glow: map === glowTex });
   const pos = new Float32Array(n * 3), v = [];
   for (let i = 0; i < n; i++) { pos.set([at.x, at.y, at.z], i * 3); const a = Math.random() * Math.PI * 2, s = 2 + Math.random() * 5; v.push([Math.cos(a) * s, Math.sin(a) * s * 0.8 + 1.5, (Math.random() - 0.5) * 2]); }
   const geo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const p = new THREE.Points(geo, new THREE.PointsMaterial({ map, size, color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: map !== glowTex, fog: false }));
+  const p = new THREE.Points(geo, new THREE.PointsMaterial({ map, size, color, transparent: true, blending, depthWrite: false, depthTest, fog: false }));
   scene.add(p);
   let last = 0;
   return anim(500, (k) => {
     const dt = (k - last) * 0.5; last = k;
     for (let i = 0; i < n; i++) { v[i][1] -= 9.8 * dt; pos[i * 3] += v[i][0] * dt; pos[i * 3 + 1] += v[i][1] * dt; pos[i * 3 + 2] += v[i][2] * dt; }
-    geo.attributes.position.needsUpdate = true; p.material.opacity = 1 - k;
+    geo.attributes.position.needsUpdate = true; p.material.opacity = 1 - k * k; p.material.size = size * (1 - k * 0.55);
   }, () => drop(scene, p));
 }
 

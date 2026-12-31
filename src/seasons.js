@@ -135,7 +135,7 @@ float s_bayer(vec2 p) { vec2 q = mod(floor(p), 4.); int i = int(q.x) + int(q.y) 
   float B[16] = float[16](0., 8., 2., 10., 12., 4., 14., 6., 3., 11., 1., 9., 15., 7., 13., 5.); return (B[i] + .5) / 16.; }
 float s_snow(vec3 w, float rag) { float l = uSnowLat + uSnowFar * smoothstep(42., 44., uSnowLat); return smoothstep(l - .45, l + .45, s_lat(w) + max(0., w.y - .3) * uSnowH + (rag - .5) * 1.5); }
 vec3 s_ramp(vec3 c[5], float t) { t = clamp(t, 0., 1.) * 4.; int i = int(min(t, 3.)); return mix(c[i], c[i + 1], t - float(i)); }
-vec3 s_snowCol(float lum) { return mix(vec3(.62, .70, .80), vec3(.97, .98, 1.), clamp(lum * 2.2 + .25, 0., 1.)); }
+vec3 s_snowCol(float lum) { return mix(vec3(.52, .61, .74), vec3(.84, .88, .93), clamp(lum * 1.9 + .2, 0., 1.)); }
 // The dither step a snow edge is cut at: per texel on the strategy map, a clean edge on a calm board.
 float s_cut(vec2 p, float lo, float span) { return mix(s_bayer(p) * span + lo, lo + span * .5, uCalm); }
 vec3 s_quiet(vec3 c, float k) { float l = dot(c, vec3(.2126, .7152, .0722)); return mix(c, vec3(l), k * uCalm); }
@@ -143,7 +143,7 @@ vec3 s_quiet(vec3 c, float k) { float l = dot(c, vec3(.2126, .7152, .0722)); ret
 float s_stage(vec3 w) {
   if (uStage.z <= uStage.x) return 1.;
   float d = max(max(uStage.x - w.x, w.x - uStage.z), max(uStage.y - w.z, w.z - uStage.w));
-  return d <= 0. ? 1. : mix(1., max(.15, .27 - max(0., d - 1.) * .03), smoothstep(0., .35, d));
+  return d <= 0. ? 1. : mix(1., max(.58, .94 - d * .045), smoothstep(0., 2.2, d));
 }
 // The war map's ground under the month (calm): grass keeps an olive cast, so a plain still reads as a plain
 // beside sand and rock in autumn and winter.
@@ -273,14 +273,34 @@ export function seasonalRoof(material, place) {
     if (cover > s_bayer(gl_FragCoord.xy) * .85 + .1) diffuseColor.rgb = s_snowCol(.45);
     diffuseColor.rgb *= s_stage(vWP);`);
 }
+// The siege wall: snow on up-facing tops, modelled on the ground tile's snow (seasonalTile) — 32-texel
+// dithered cut with two-layer noise rag, so snow settles in patchy drifts (一撮一撮) rather than a smooth
+// white-paint gradient. In a snow texel the brick colour still shows through 15%, so joints read under the snow.
+export function seasonalWall(material, place) {
+  return patch(material, 'wall', place, '', `
+    vec2 tc = floor(vWP.xz * 32.);
+    float weather = s_noise(vWP.xz * 2.5);
+    diffuseColor.rgb *= 0.85 + weather * 0.3;
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.299, .587, .114))), 0.25);
+    float rag = s_noise(tc / 7.) * .7 + s_noise(tc / 23.) * .3;
+    float drift = s_noise(tc / 21.) * .65 + s_noise(tc / 6.) * .35;
+    float gap = 0.4;
+    float cover = s_snow(vWP, rag) * smoothstep(.3, .7, vWNs.y) * smoothstep(gap - .08, gap + .08, drift);
+    if (cover > s_cut(tc, .02, .96)) {
+      float grain = s_noise(tc / 1.5) * .5 + s_noise(tc / .5) * .5;
+      vec3 snowCol = mix(vec3(.42, .50, .63), vec3(.75, .80, .88), grain);
+      diffuseColor.rgb = mix(diffuseColor.rgb, snowCol, .7);
+    }
+    diffuseColor.rgb *= s_stage(vWP);`);
+}
 // Rivers and lakes freeze north of the snow line: pale ice with the water's pattern showing as cracks.
 export function seasonalWater(material, place) {
   return patch(material, 'water', place, '', `
     float ice = smoothstep(.4, .7, s_snow(vWP + vec3(0., .4, 0.), .5));
     ${LUM}
-    vec3 iceCol = mix(mix(vec3(.55, .68, .78), vec3(.86, .92, .96), clamp(lum * 3., 0., 1.)), mix(vec3(.11, .21, .33), vec3(.28, .4, .54), clamp(lum * 3., 0., 1.)), uCalm); // calm: steel-blue ice, apart from the snow
+    vec3 iceCol = mix(mix(vec3(.04, .09, .16), vec3(.14, .22, .32), clamp(lum * 2.4, 0., 1.)), mix(vec3(.07, .14, .24), vec3(.18, .28, .40), clamp(lum * 3., 0., 1.)), uCalm); // linear-space deep glacier slate-ice under winter sun
     diffuseColor.rgb = mix(diffuseColor.rgb, iceCol, ice) * s_stage(vWP);
-    diffuseColor.a = mix(diffuseColor.a, .97, ice);`);
+    diffuseColor.a = mix(diffuseColor.a, .94, ice);`);
 }
 // The sand-table board (sandtable.js) keeps its painted colours: a month tints them by how far its palette has
 // moved from 季春's, the month the board was painted in (mid tones of each ramp).
@@ -305,8 +325,10 @@ export function seasonalPiece(material, kind) {
     }
     if (uPine > .5) c = mix(c, c * vec3(.86, .92, .96), uBare * .5);
     c = max(mix(vec3(dot(c, vec3(.2126, .7152, .0722))), c, 1.3), 0.); // the board's fuller colour
-    float cover = s_snow(uBroad + uPine > .5 && uRange < .5 ? vTree : vWP, s_noise(vWP.xz * 9.) * .6 + seed * .4) * smoothstep(.3, .75, vWNs.y);
-    c = mix(c, s_snowCol(lum + .2) * .96, smoothstep(.4, .72, cover));
+    float snowRaw = s_snow(uBroad + uPine > .5 && uRange < .5 ? vTree : vWP, s_noise(vWP.xz * 9.) * .6 + seed * .4);
+    float cover = snowRaw * smoothstep(.05, .95, vWNs.y);
+    c = mix(c, c * vec3(.84, .91, 1.0) + vec3(.05, .07, .10), smoothstep(.15, .75, snowRaw) * .32);
+    c = mix(c, s_snowCol(lum + .06) * .84, smoothstep(.22, .92, cover) * .56);
     diffuseColor.rgb = c;`, { uniforms: { uBroad: { value: broad }, uPine: { value: pine }, uRange: { value: range }, uRefL: { value: SAND_REF.leaf } } });
 }
 // Battle ground tiles (diorama.js buildTerrain): grass and forest floor take the month's ramps by their
@@ -430,6 +452,7 @@ export function seasonalize(root, place) {
     else if (u.tile) out = seasonalTile(cloneMat(m), u.tile, place, toneOf(m.map));
     else if (u.foliage) out = seasonalSprite(cloneMat(m), u.foliage, place);
     else if (u.water) out = seasonalWater(cloneMat(m), place);
+    else if (u.wallSiege) out = seasonalWall(cloneMat(m), place);
     else out = seasonalRoof(cloneMat(m), place);
     out.userData.season = true; done.set(key, out); return out;
   };

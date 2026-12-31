@@ -3,6 +3,7 @@
 // the water and the village signs. With ctx.flat it builds none of the 3D scene, only placeholders (still) for what the rest reads.
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng } from '../pixel.js';
 import { backdrop, lightShafts } from '../fx.js';
 import { buildTerrain, dressBoard, calmTextures, deepWaterTex, vnoise } from '../diorama.js';
@@ -14,6 +15,39 @@ import { seeThrough } from '../seethrough.js';
 import { W, H, FOREST, SAND, PLAIN, RIVER, MOUNT, CASTLE } from '../core/field.js';
 import { factionColor } from '../core/game.js';
 import { WATER_Y, PITCH, KIND, PLATE_M, PLATE_PX, DIRS, woodsOf, keySun, phase, WAR_RAIN } from './shared.js';
+
+// The siege wall's two AI-made photos, preloaded once and cached. wall-brick.webp = the wall's brick face,
+// wall-top.webp = the walkway's paving slab. seasonalize() later CLONES every material (seasons.js
+// seasonalRoof), so the photos must be on the material before the clone — hence the async patch walks
+// siegeWall and rewrites the maps on whichever instance a mesh actually ended up using (marked below).
+let wallSideTex = null, wallTopTex = null;
+let wallTexP = null;
+function wallTextures() {
+  if (wallTexP) return wallTexP;
+  wallTexP = new Promise((resolve) => {
+    const loader = new THREE.TextureLoader();
+    let left = 2;
+    const done = () => { if (--left === 0) resolve(); };
+    loader.load('assets/ai/wall/wall-brick.webp', (t) => {
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+      // The brick photo holds ~10 rows; on a 0.65-high wall they'd compress into flat bands, so crop the
+      // height to ~3.5 rows (square-ish stones).
+      t.repeat.set(2, 0.35); wallSideTex = t; done();
+    }, undefined, done);
+    loader.load('assets/ai/wall/wall-top.webp', (t) => {
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+      t.repeat.set(3, 1.2); wallTopTex = t; done();
+    }, undefined, done);
+  });
+  return wallTexP;
+}
+// E/W runs are thin-in-X, long-in-Z boxes; their long side UVs already match N/S runs (u along the wall), so
+// only their top face needs a 90°-rotated clone to keep the paving grain parallel to the wall.
+function ewTex(tex) {
+  const c = tex.clone();
+  c.center.set(0.5, 0.5); c.rotation = Math.PI / 2; c.needsUpdate = true;
+  return c;
+}
 
 export function makeBoard(wv) {
   const { ctx, field, T0 } = wv; let tp = T0;
@@ -182,28 +216,198 @@ export function makeBoard(wv) {
   const before = new Set(scene.children);
   const dressing = flat ? { billboards: [], lights: [], labels: [], update() {} } : dressBoard(scene, S, field.war.city * 31 + 5, { calm: true, painted: !!G });
   const woods = G && !flat && plantWoods(scene, G, woodsOf(S, rng(field.war.city * 53 + 1)), PITCH, field.war.city);
+  const mergeInto = (target, sources, exclude) => {
+    const inv = target.matrixWorld.clone().invert();
+    const buckets = new Map(), m4 = new THREE.Matrix4();
+    for (const root of sources) root.traverse((m) => {
+      if (!m.isMesh || m.isInstancedMesh || exclude.has(m) || Array.isArray(m.material) || !m.material) return;
+      const hasCol = !!m.geometry.attributes.color;
+      const key = `${m.material.uuid}|${m.castShadow ? 1 : 0}|${m.receiveShadow ? 1 : 0}|${hasCol ? 1 : 0}`;
+      if (!buckets.has(key)) buckets.set(key, { mat: m.material, cast: m.castShadow, recv: m.receiveShadow, hasCol, list: [] });
+      buckets.get(key).list.push(m);
+    });
+    for (const bucket of buckets.values()) {
+      if (bucket.list.length < 2) continue;
+      const geos = [];
+      for (const m of bucket.list) {
+        const geo = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+        m4.multiplyMatrices(inv, m.matrixWorld);
+        geo.applyMatrix4(m4);
+        const pos = geo.attributes.position;
+        if (m4.determinant() < 0 && pos) {
+          const swap = (attr, i1, i2) => {
+            if (!attr) return;
+            for (let c = 0; c < attr.itemSize; c++) {
+              const a = i1 * attr.itemSize + c, b = i2 * attr.itemSize + c, tmp = attr.array[a];
+              attr.array[a] = attr.array[b]; attr.array[b] = tmp;
+            }
+          };
+          for (let i = 0; i + 2 < pos.count; i += 3) {
+            swap(pos, i + 1, i + 2);
+            swap(geo.attributes.normal, i + 1, i + 2);
+            swap(geo.attributes.uv, i + 1, i + 2);
+            swap(geo.attributes.color, i + 1, i + 2);
+          }
+          geo.computeVertexNormals();
+        }
+        if (!geo.attributes.normal) geo.computeVertexNormals();
+        if (!geo.attributes.uv) geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(pos.count * 2), 2));
+        for (const name of Object.keys(geo.attributes)) {
+          if (name !== 'position' && name !== 'normal' && name !== 'uv' && !(bucket.hasCol && name === 'color')) geo.deleteAttribute(name);
+        }
+        geos.push(geo);
+        const parent = m.parent;
+        if (parent) {
+          if (m.name) {
+            const marker = new THREE.Object3D();
+            marker.name = m.name; marker.position.copy(m.position); marker.rotation.copy(m.rotation); marker.scale.copy(m.scale); parent.add(marker);
+          }
+          parent.remove(m);
+        }
+      }
+      const merged = mergeGeometries(geos, false);
+      for (const geo of geos) geo.dispose();
+      if (!merged) continue;
+      const mesh = new THREE.Mesh(merged, bucket.mat);
+      mesh.castShadow = bucket.cast; mesh.receiveShadow = bucket.recv;
+      target.add(mesh);
+    }
+  };
+  if (!flat) {
+    scene.updateMatrixWorld(true);
+    const exclude = new Set(dressing.flags || []);
+    const initial = scene.children.filter((o) => !before.has(o) && o !== woods);
+    const castle = initial.find((o) => o.userData.landmark === 'castle');
+    const villages = initial.filter((o) => o.userData.landmark === 'village');
+    const cottages = initial.filter((o) => !o.userData.landmark && o.isGroup);
+    if (castle) mergeInto(castle, [castle], exclude);
+    if (villages.length > 0) mergeInto(villages[0], villages, exclude);
+    if (cottages.length > 1) {
+      const cottageBatch = new THREE.Group();
+      scene.add(cottageBatch);
+      cottageBatch.updateMatrixWorld(true);
+      mergeInto(cottageBatch, cottages, exclude);
+      for (const cottage of cottages) {
+        let hasMesh = false;
+        cottage.traverse((object) => { if (object.isMesh || object.isSprite) hasMesh = true; });
+        if (!hasMesh) scene.remove(cottage);
+      }
+    }
+  }
+  // --- The siege wall, built after the reference picture: four continuous wall runs, narrow body, layered corner towers.
+  // Every face (walkway top, wall sides, merlons, tower keeps) uses a CLONE of MAT.stone carrying the AI brick/slab
+  // photos. seasonalize() patches snow on up-facing pixels only, so the wall reads as brick with snow on its tops.
+  const WALL_W = 0.7, WALL_H = 0.65;
+  const MERLON_W = 0.22, MERLON_H = 0.16, MERLON_D = 0.14;
+  const TOWER_BASE_W = 1.05, TOWER_PLATFORM_H = 0.08, TOWER_PLATFORM_W = 1.13;
+  const TOWER_KEEP_H = 0.38, TOWER_KEEP_W = 0.62;
+  const TOWER_H = WALL_H + TOWER_PLATFORM_H + TOWER_KEEP_H;
+  const walkY = (x, y) => {
+    if (!field.isWallCell?.(x, y)) return topY(x, y);
+    return PLAIN_Y + WALL_H;
+  };
   let siegeWall = null;
   if (!flat && field.wallSiege?.hp > 0 && field.wallCells?.length) {
     siegeWall = new THREE.Group(); siegeWall.userData.landmark = 'siege-wall'; scene.add(siegeWall);
-    const height = 0.62, thickness = 0.2, horizontal = new THREE.BoxGeometry(1.02, height, thickness), vertical = new THREE.BoxGeometry(thickness, height, 1.02);
-    const merlonH = new THREE.BoxGeometry(0.16, 0.13, 0.25), merlonV = new THREE.BoxGeometry(0.25, 0.13, 0.16);
-    const tower = new THREE.BoxGeometry(0.32, 0.88, 0.32);
-    const add = (geometry, x, y, z) => {
-      const m = new THREE.Mesh(geometry, MAT.stone);
-      m.position.set(wx(x), y, wz(z)); m.castShadow = m.receiveShadow = true; m.userData.landmark = 'siege-wall'; siegeWall.add(m);
-    };
     const { x: cx, y: cy } = field.siegeCenter;
-    for (const { x, y } of field.wallCells) {
-      const edgeX = Math.abs(x - cx) === 2, edgeY = Math.abs(y - cy) === 2, base = Math.max(topY(x, y), PLAIN_Y);
-      if (edgeY) {
-        add(horizontal, x, base + height / 2, y);
-        for (const dx of [-0.34, 0, 0.34]) add(merlonH, x + dx, base + height + 0.065, y);
+    const base = PLAIN_Y;
+    // Brick sides + stone-slab top from the AI-made photos (cached at module level). No season mark:
+    // seasonalize() patches seasonalRoof onto these, so snow settles only on up-facing pixels — walkway
+    // tops and merlons get snow, the wall sides stay brick, like the reference picture.
+    // BoxGeometry maps every long side's u-axis to the wall's horizontal length and v to vertical, for both
+    // orientations — so the brick side texture needs NO rotation on E/W runs; only the top face needs it.
+    const wallMat = MAT.stone.clone();
+    wallMat.userData.wallSide = true;
+    if (wallSideTex) wallMat.map = wallSideTex;
+    const topMat = MAT.stone.clone();
+    topMat.userData.wallTop = true;
+    if (wallTopTex) topMat.map = wallTopTex;
+    // The top (+y) face maps u→world-x, v→world-z on BOTH box orientations; on E/W runs the wall runs along
+    // world-z, so the slab's long axis must be rotated 90° to run along the wall.
+    const topMatEW = MAT.stone.clone();
+    topMatEW.userData.wallTopEW = true;
+    if (wallTopTex) topMatEW.map = ewTex(wallTopTex);
+    // If the photos were not cached yet, patch them in once loaded — on whatever material instance the
+    // meshes actually ended up using after seasonalize() cloned them (the userData markers survive clone).
+    if (!wallSideTex || !wallTopTex) {
+      wallTextures().then(() => {
+        siegeWall.traverse((o) => {
+          if (!o.isMesh) return;
+          for (const m of (Array.isArray(o.material) ? o.material : [o.material])) {
+            if (m.userData.wallSide && wallSideTex) { m.map = wallSideTex; m.needsUpdate = true; }
+            else if (m.userData.wallTop && wallTopTex) { m.map = wallTopTex; m.needsUpdate = true; }
+            else if (m.userData.wallTopEW && wallTopTex) { m.map = ewTex(wallTopTex); m.needsUpdate = true; }
+            else if (m.userData.towerWall && wallSideTex) { m.map = wallSideTex.clone(); m.map.repeat.set(0.7, 0.35); m.needsUpdate = true; }
+            else if (m.userData.towerTop && wallTopTex) { m.map = wallTopTex.clone(); m.map.repeat.set(0.7, 0.7); m.needsUpdate = true; }
+          }
+        });
+      });
+    }
+    // BoxGeometry material order: [+x, -x, +y, -y, +z, -z] — brick sides, slab top.
+    const wallMats = [wallMat, wallMat, topMat, wallMat, wallMat, wallMat];
+    const wallMatsEW = [wallMat, wallMat, topMatEW, wallMat, wallMat, wallMat];
+    // Corner towers are 1.05-square vs the wall's 3×0.7; sharing the same repeat squashes their bricks
+    // into thin vertical strips. Scale the repeat by size so tower bricks match the wall's brick size.
+    const towerWallMat = MAT.stone.clone();
+    towerWallMat.userData.towerWall = true;
+    const towerTopMat = MAT.stone.clone();
+    towerTopMat.userData.towerTop = true;
+    const applyTowerTex = () => {
+      if (wallSideTex) { towerWallMat.map = wallSideTex.clone(); towerWallMat.map.repeat.set(0.7, 0.35); towerWallMat.needsUpdate = true; }
+      if (wallTopTex) { towerTopMat.map = wallTopTex.clone(); towerTopMat.map.repeat.set(0.7, 0.7); towerTopMat.needsUpdate = true; }
+    };
+    applyTowerTex();
+    const towerMats = [towerWallMat, towerWallMat, towerTopMat, towerWallMat, towerWallMat, towerWallMat];
+    const addMesh = (geometry, mats, x, y, z) => {
+      const m = new THREE.Mesh(geometry, mats);
+      m.position.set(wx(x), y, wz(z)); m.castShadow = m.receiveShadow = true; m.userData.landmark = 'siege-wall';
+      m.userData.wallSiege = true; // seasonalize() routes these through seasonalWall (mix snow, not paint)
+      siegeWall.add(m);
+      return m;
+    };
+    // Four continuous wall runs, each 3 cells long.
+    const wallNS = new THREE.BoxGeometry(3, WALL_H, WALL_W);
+    const wallEW = new THREE.BoxGeometry(WALL_W, WALL_H, 3);
+    addMesh(wallNS, wallMats, cx, base + WALL_H / 2, cy - 2);  // north
+    addMesh(wallNS, wallMats, cx, base + WALL_H / 2, cy + 2);  // south
+    addMesh(wallEW, wallMatsEW, cx - 2, base + WALL_H / 2, cy);  // west
+    addMesh(wallEW, wallMatsEW, cx + 2, base + WALL_H / 2, cy);  // east
+    // Merlons along inner and outer edge — brick texture, no paint-white.
+    const merlonNS = new THREE.BoxGeometry(MERLON_W, MERLON_H, MERLON_D);
+    const merlonEW = new THREE.BoxGeometry(MERLON_D, MERLON_H, MERLON_W);
+    const merlonTop = base + WALL_H + MERLON_H / 2 - 0.01, e = WALL_W / 2 - MERLON_D / 2;
+    for (const px of [-1.2, -0.4, 0.4, 1.2]) {
+      addMesh(merlonNS, wallMat, cx + px, merlonTop, cy - 2 - e);
+      addMesh(merlonNS, wallMat, cx + px, merlonTop, cy - 2 + e);
+      addMesh(merlonNS, wallMat, cx + px, merlonTop, cy + 2 - e);
+      addMesh(merlonNS, wallMat, cx + px, merlonTop, cy + 2 + e);
+    }
+    for (const pz of [-1.2, -0.4, 0.4, 1.2]) {
+      addMesh(merlonEW, wallMat, cx - 2 - e, merlonTop, cy + pz);
+      addMesh(merlonEW, wallMat, cx - 2 + e, merlonTop, cy + pz);
+      addMesh(merlonEW, wallMat, cx + 2 - e, merlonTop, cy + pz);
+      addMesh(merlonEW, wallMat, cx + 2 + e, merlonTop, cy + pz);
+    }
+    // Four corner towers: wide base → overhanging platform → upper keep, all brick texture.
+    const towerBaseGeo = new THREE.BoxGeometry(TOWER_BASE_W, WALL_H, TOWER_BASE_W);
+    const platformGeo = new THREE.BoxGeometry(TOWER_PLATFORM_W, TOWER_PLATFORM_H, TOWER_PLATFORM_W);
+    const keepGeo = new THREE.BoxGeometry(TOWER_KEEP_W, TOWER_KEEP_H, TOWER_KEEP_W);
+    const keepMerlonNS = new THREE.BoxGeometry(MERLON_W * 0.9, MERLON_H * 0.9, MERLON_D * 0.9);
+    const keepMerlonEW = new THREE.BoxGeometry(MERLON_D * 0.9, MERLON_H * 0.9, MERLON_W * 0.9);
+    const corners = [[cx - 2, cy - 2], [cx + 2, cy - 2], [cx - 2, cy + 2], [cx + 2, cy + 2]];
+    for (const [tx, ty] of corners) {
+      addMesh(towerBaseGeo, towerMats, tx, base + WALL_H / 2, ty);
+      addMesh(platformGeo, towerMats, tx, base + WALL_H + TOWER_PLATFORM_H / 2 - 0.01, ty);
+      addMesh(keepGeo, towerMats, tx, base + WALL_H + TOWER_PLATFORM_H + TOWER_KEEP_H / 2 - 0.01, ty);
+      const kt = base + TOWER_H + MERLON_H * 0.45 - 0.02;
+      for (const px of [-0.22, 0.22]) {
+        addMesh(keepMerlonNS, wallMat, tx + px, kt, ty - 0.28);
+        addMesh(keepMerlonNS, wallMat, tx + px, kt, ty + 0.28);
       }
-      if (edgeX) {
-        add(vertical, x, base + height / 2, y);
-        for (const dz of [-0.34, 0, 0.34]) add(merlonV, x, base + height + 0.065, y + dz);
+      for (const pz of [-0.22, 0.22]) {
+        addMesh(keepMerlonEW, wallMat, tx - 0.28, kt, ty + pz);
+        addMesh(keepMerlonEW, wallMat, tx + 0.28, kt, ty + pz);
       }
-      if (edgeX && edgeY) add(tower, x, base + 0.44, y);
     }
   }
   // Everything the dressing stood up (castle, villages, cottages, trees, rocks, grass) thins out in front of a general (src/seethrough.js):
@@ -243,7 +447,7 @@ export function makeBoard(wv) {
     if (scene.background?.isTexture) scene.background.dispose(); // the sky (seasonenv.js)
   }
   // vsignW is reassigned later (the units' tag layout): it is read and written as wv.vsignW from here on, never copied.
-  return { audio, ui, sprites, map, human, scene, camera, sun, back, hemi, env, where, G, flat, wx, wz, terr, inside, hillCell, topY,
+  return { audio, ui, sprites, map, human, scene, camera, sun, back, hemi, env, where, G, flat, wx, wz, terr, inside, hillCell, topY, walkY,
     APRON, GW, GH, grid, tiles, r, billboards, S, dressing, woods, siegeWall, dressed, LANDMARK_KEEP, cutout, still, sky, shafts, waterTex, torches,
     vsignW, vsigns, VICON, disposeBoard };
 }
