@@ -388,39 +388,40 @@ export function makeBoard(wv) {
       addMesh(merlonEW, wallMat, cx + 2 - e, merlonTop, cy + pz);
       addMesh(merlonEW, wallMat, cx + 2 + e, merlonTop, cy + pz);
     }
-    // Four corner towers: ONE continuous tapered square keep (下宽上窄一体四棱台, not stacked boxes),
-    // with horizontal belt lines (砖缝/三层隔断) and a crenellated rim platform on top.
-    const TOWER_H = 1.0;
-    const BOT_R = 0.7, TOP_R = 0.48; // 4-segment cylinder, rotateY(45°) = square cross-section
+    // Four corner towers: keep rises FROM the wall top (base + WALL_H = 0.65), not from ground.
+    // Merlon top = 0.91. Arrow slits sit ABOVE merlon top, in the upper half of the keep.
+    const WALL_TOP = base + WALL_H;
+    const TOWER_H = 0.75;
+    const BOT_R = 0.62, TOP_R = 0.46; // 4-segment cylinder, rotateY(45°) = square cross-section
     const keepGeo = new THREE.CylinderGeometry(TOP_R, BOT_R, TOWER_H, 4, 1, false);
     keepGeo.rotateY(Math.PI / 4);
-    const keepCY = base + TOWER_H / 2;
-    const halfBot = (BOT_R * Math.SQRT2) / 2; // bottom half-width  ≈0.495
-    const halfTop = (TOP_R * Math.SQRT2) / 2; // top half-width     ≈0.339
-    const halfAt = (t) => halfBot + (halfTop - halfBot) * t; // t:0=bottom → 1=top
-    // Arrow slits: 品字形 (one up-center, two down-left/right) on each tapered face.
+    const keepCY = WALL_TOP + TOWER_H / 2;
+    const halfBot = (BOT_R * Math.SQRT2) / 2;
+    const halfTop = (TOP_R * Math.SQRT2) / 2;
+    const halfAt = (t) => halfBot + (halfTop - halfBot) * t; // t:0=wall top → 1=keep top
+    // Arrow slits: 品字形 above merlon top (0.91). tU/tD measured from wall-top upward.
     const slitMat = new THREE.MeshStandardMaterial({ color: '#1f1710', roughness: 0.95, metalness: 0 });
     slitMat.userData.season = true;
-    const slitNS = new THREE.BoxGeometry(0.08, 0.1, 0.015);
-    const slitEW = new THREE.BoxGeometry(0.015, 0.1, 0.08);
-    const tU = 0.5, tD = 0.32; // slit heights (along the taper)
-    const yU = base + TOWER_H * tU, yD = base + TOWER_H * tD;
+    const slitNS = new THREE.BoxGeometry(0.09, 0.11, 0.015);
+    const slitEW = new THREE.BoxGeometry(0.015, 0.11, 0.09);
+    const tU = 0.72, tD = 0.52; // upper slit at 72%, lower pair at 52% of keep height
+    const yU = WALL_TOP + TOWER_H * tU, yD = WALL_TOP + TOWER_H * tD;
     const hU = halfAt(tU), hD = halfAt(tD), slitOff = 0.1;
-    // Horizontal belt lines (砖缝/三层隔断): two thin rings at 1/3 and 2/3 up the taper.
-    const beltH = 0.03, beltT = 0.04;
+    // Horizontal belt lines (砖缝/三层隔断): two thin rings along the taper.
+    const beltH = 0.035, beltT = 0.045;
     // Crenellated rim platform on top.
     const rimW = 0.07, rimH = 0.1;
     const topSide = halfTop * 2;
     const rimNS = new THREE.BoxGeometry(topSide + rimW * 2, rimH, rimW);
     const rimEW = new THREE.BoxGeometry(rimW, rimH, topSide + rimW * 2);
-    const rimY = base + TOWER_H + rimH / 2 - 0.02;
+    const rimY = WALL_TOP + TOWER_H + rimH / 2 - 0.02;
     const halfRim = (topSide + rimW * 2) / 2;
     const corners = [[cx - 2, cy - 2], [cx + 2, cy - 2], [cx - 2, cy + 2], [cx + 2, cy + 2]];
     for (const [tx, ty] of corners) {
       addMesh(keepGeo, towerMats, tx, keepCY, ty);
-      // Two horizontal belt lines
-      for (const t of [0.34, 0.62]) {
-        const by = base + TOWER_H * t;
+      // Two horizontal belt lines at 30% and 62% of keep height
+      for (const t of [0.3, 0.62]) {
+        const by = WALL_TOP + TOWER_H * t;
         const hw = halfAt(t) + beltT / 2 + 0.005;
         const sideLen = halfAt(t) * 2 + beltT;
         addMesh(new THREE.BoxGeometry(sideLen, beltH, beltT), towerWallMat, tx, by, ty - hw);
