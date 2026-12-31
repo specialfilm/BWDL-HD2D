@@ -338,7 +338,7 @@ export function makeBoard(wv) {
             else if (m.userData.wallTop && wallTopTex) { m.map = wallTopTex; m.needsUpdate = true; }
             else if (m.userData.wallTopEW && wallTopTex) { m.map = ewTex(wallTopTex); m.needsUpdate = true; }
             else if (m.userData.towerWall && wallSideTex) { m.map = wallSideTex.clone(); m.map.repeat.set(0.7, 0.35); m.needsUpdate = true; }
-            else if (m.userData.towerTop && wallTopTex) { m.map = wallTopTex.clone(); m.map.repeat.set(0.7, 0.7); m.needsUpdate = true; }
+            else if (m.userData.towerTop && wallTopTex) { m.map = wallTopTex.clone(); m.map.repeat.set(2.5, 2.5); m.needsUpdate = true; }
           }
         });
       });
@@ -354,7 +354,7 @@ export function makeBoard(wv) {
     towerTopMat.userData.towerTop = true;
     const applyTowerTex = () => {
       if (wallSideTex) { towerWallMat.map = wallSideTex.clone(); towerWallMat.map.repeat.set(0.7, 0.35); towerWallMat.needsUpdate = true; }
-      if (wallTopTex) { towerTopMat.map = wallTopTex.clone(); towerTopMat.map.repeat.set(0.7, 0.7); towerTopMat.needsUpdate = true; }
+      if (wallTopTex) { towerTopMat.map = wallTopTex.clone(); towerTopMat.map.repeat.set(2.5, 2.5); towerTopMat.needsUpdate = true; }
     };
     applyTowerTex();
     const towerMats = [towerWallMat, towerWallMat, towerTopMat, towerWallMat, towerWallMat, towerWallMat];
@@ -396,7 +396,7 @@ export function makeBoard(wv) {
     const WALL_TOP = base + WALL_H;
     const TOWER_H = 0.75;
     const BOT_R = 0.62, TOP_R = 0.46; // 4-segment cylinder, rotateY(45°) = square cross-section
-    const keepGeo = new THREE.CylinderGeometry(TOP_R, BOT_R, TOWER_H, 4, 1, false);
+    const keepGeo = new THREE.CylinderGeometry(TOP_R, BOT_R, TOWER_H, 4, 1, true);
     keepGeo.rotateY(Math.PI / 4);
     const keepCY = WALL_TOP + TOWER_H / 2;
     const halfBot = (BOT_R * Math.SQRT2) / 2;
@@ -405,8 +405,8 @@ export function makeBoard(wv) {
     // Arrow slits: 品字形 above merlon top (0.91). tU/tD measured from wall-top upward.
     const slitMat = new THREE.MeshStandardMaterial({ color: '#1f1710', roughness: 0.95, metalness: 0 });
     slitMat.userData.season = true;
-    const slitNS = new THREE.BoxGeometry(0.09, 0.11, 0.015);
-    const slitEW = new THREE.BoxGeometry(0.015, 0.11, 0.09);
+    const slitNS = new THREE.BoxGeometry(0.045, 0.15, 0.015);
+    const slitEW = new THREE.BoxGeometry(0.015, 0.15, 0.045);
     const tU = 0.72, tD = 0.52; // upper slit at 72%, lower pair at 52% of keep height
     const yU = WALL_TOP + TOWER_H * tU, yD = WALL_TOP + TOWER_H * tD;
     const hU = halfAt(tU), hD = halfAt(tD), slitOff = 0.1;
@@ -419,10 +419,15 @@ export function makeBoard(wv) {
     const rimEW = new THREE.BoxGeometry(rimW, rimH, topSide + rimW * 2);
     const rimY = WALL_TOP + TOWER_H + rimH / 2 - 0.02;
     const halfRim = (topSide + rimW * 2) / 2;
+    // Flat stone-slab platform on top of the keep (square UV, shows brick joints) — covers the open keep top.
+    const platformGeo = new THREE.BoxGeometry(topSide, 0.04, topSide);
+    const platformMats = [towerWallMat, towerWallMat, towerTopMat, towerWallMat, towerWallMat, towerWallMat];
+    const platformY = WALL_TOP + TOWER_H - 0.02;
     const corners = [[cx - 2, cy - 2], [cx + 2, cy - 2], [cx - 2, cy + 2], [cx + 2, cy + 2]];
     for (const [tx, ty] of corners) {
       addMesh(plinthGeo, wallMats, tx, base + WALL_H / 2, ty);
       addMesh(keepGeo, towerMats, tx, keepCY, ty);
+      addMesh(platformGeo, platformMats, tx, platformY, ty);
       // Two horizontal belt lines at 30% and 62% of keep height
       for (const t of [0.3, 0.62]) {
         const by = WALL_TOP + TOWER_H * t;
