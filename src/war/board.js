@@ -298,7 +298,7 @@ export function makeBoard(wv) {
   // Every face (walkway top, wall sides, merlons, tower keeps) uses a CLONE of MAT.stone carrying the AI brick/slab
   // photos. seasonalize() patches snow on up-facing pixels only, so the wall reads as brick with snow on its tops.
   const WALL_W = 0.7, WALL_H = 0.65;
-  const MERLON_W = 0.22, MERLON_H = 0.16, MERLON_D = 0.14;
+  const MERLON_W = 0.3, MERLON_H = 0.26, MERLON_D = 0.2;
   const TOWER_BASE_W = 1.05, TOWER_PLATFORM_H = 0.08, TOWER_PLATFORM_W = 1.13;
   const TOWER_KEEP_H = 0.38, TOWER_KEEP_W = 0.62;
   const TOWER_H = WALL_H + TOWER_PLATFORM_H + TOWER_KEEP_H;
@@ -376,13 +376,13 @@ export function makeBoard(wv) {
     const merlonNS = new THREE.BoxGeometry(MERLON_W, MERLON_H, MERLON_D);
     const merlonEW = new THREE.BoxGeometry(MERLON_D, MERLON_H, MERLON_W);
     const merlonTop = base + WALL_H + MERLON_H / 2 - 0.01, e = WALL_W / 2 - MERLON_D / 2;
-    for (const px of [-1.2, -0.4, 0.4, 1.2]) {
+    for (const px of [-1.35, -0.9, -0.45, 0, 0.45, 0.9, 1.35]) {
       addMesh(merlonNS, wallMat, cx + px, merlonTop, cy - 2 - e);
       addMesh(merlonNS, wallMat, cx + px, merlonTop, cy - 2 + e);
       addMesh(merlonNS, wallMat, cx + px, merlonTop, cy + 2 - e);
       addMesh(merlonNS, wallMat, cx + px, merlonTop, cy + 2 + e);
     }
-    for (const pz of [-1.2, -0.4, 0.4, 1.2]) {
+    for (const pz of [-1.35, -0.9, -0.45, 0, 0.45, 0.9, 1.35]) {
       addMesh(merlonEW, wallMat, cx - 2 - e, merlonTop, cy + pz);
       addMesh(merlonEW, wallMat, cx - 2 + e, merlonTop, cy + pz);
       addMesh(merlonEW, wallMat, cx + 2 - e, merlonTop, cy + pz);
@@ -394,11 +394,22 @@ export function makeBoard(wv) {
     const keepGeo = new THREE.BoxGeometry(TOWER_KEEP_W, TOWER_KEEP_H, TOWER_KEEP_W);
     const keepMerlonNS = new THREE.BoxGeometry(MERLON_W * 0.9, MERLON_H * 0.9, MERLON_D * 0.9);
     const keepMerlonEW = new THREE.BoxGeometry(MERLON_D * 0.9, MERLON_H * 0.9, MERLON_W * 0.9);
+    // Arrow slits (瞭望口/射箭口): dark recessed rectangles on all four faces of each keep.
+    const slitMat = new THREE.MeshStandardMaterial({ color: '#1f1710', roughness: 0.95, metalness: 0 });
+    slitMat.userData.season = true;
+    const slitNS = new THREE.BoxGeometry(0.16, 0.12, 0.02);
+    const slitEW = new THREE.BoxGeometry(0.02, 0.12, 0.16);
+    const keepCY = base + WALL_H + TOWER_PLATFORM_H + TOWER_KEEP_H / 2 - 0.01;
+    const slitY = keepCY - 0.02, halfK = TOWER_KEEP_W / 2 + 0.005;
     const corners = [[cx - 2, cy - 2], [cx + 2, cy - 2], [cx - 2, cy + 2], [cx + 2, cy + 2]];
     for (const [tx, ty] of corners) {
       addMesh(towerBaseGeo, towerMats, tx, base + WALL_H / 2, ty);
       addMesh(platformGeo, towerMats, tx, base + WALL_H + TOWER_PLATFORM_H / 2 - 0.01, ty);
-      addMesh(keepGeo, towerMats, tx, base + WALL_H + TOWER_PLATFORM_H + TOWER_KEEP_H / 2 - 0.01, ty);
+      addMesh(keepGeo, towerMats, tx, keepCY, ty);
+      addMesh(slitNS, slitMat, tx, slitY, ty - halfK);
+      addMesh(slitNS, slitMat, tx, slitY, ty + halfK);
+      addMesh(slitEW, slitMat, tx - halfK, slitY, ty);
+      addMesh(slitEW, slitMat, tx + halfK, slitY, ty);
       const kt = base + TOWER_H + MERLON_H * 0.45 - 0.02;
       for (const px of [-0.22, 0.22]) {
         addMesh(keepMerlonNS, wallMat, tx + px, kt, ty - 0.28);
