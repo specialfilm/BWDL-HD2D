@@ -388,46 +388,61 @@ export function makeBoard(wv) {
       addMesh(merlonEW, wallMat, cx + 2 - e, merlonTop, cy + pz);
       addMesh(merlonEW, wallMat, cx + 2 + e, merlonTop, cy + pz);
     }
-    // Four corner towers: L1 wide plinth (≈ merlon height, flat platform top) → L2 raised rectangular keep (arrow slits) → L3 rim.
-    const TOWER_BASE_H = 0.92; // L1: roughly merlon-top height so it reads level with the wall, not lower.
-    const towerBaseGeo = new THREE.BoxGeometry(TOWER_BASE_W, TOWER_BASE_H, TOWER_BASE_W);
-    // L2 raised keep: plain rectangular block sitting on the L1 platform (two-storey, not one tapered mass).
-    const KEEP_W = 0.55, KEEP_H = 0.3;
-    const keepGeo = new THREE.BoxGeometry(KEEP_W, KEEP_H, KEEP_W);
-    const keepCY = base + TOWER_BASE_H + KEEP_H / 2 - 0.01;
-    const halfK = KEEP_W / 2 + 0.005; // half-width of the L2 keep face
-    // Arrow slits: 3 per face in 品字形 (one up-center, two down-left/right). Tall rectangles, not flat.
+    // Four corner towers: ONE continuous tapered square keep (下宽上窄一体四棱台, not stacked boxes),
+    // with horizontal belt lines (砖缝/三层隔断) and a crenellated rim platform on top.
+    const TOWER_H = 0.62;
+    const BOT_R = 0.7, TOP_R = 0.48; // 4-segment cylinder, rotateY(45°) = square cross-section
+    const keepGeo = new THREE.CylinderGeometry(TOP_R, BOT_R, TOWER_H, 4, 1, false);
+    keepGeo.rotateY(Math.PI / 4);
+    const keepCY = base + TOWER_H / 2;
+    const halfBot = (BOT_R * Math.SQRT2) / 2; // bottom half-width  ≈0.495
+    const halfTop = (TOP_R * Math.SQRT2) / 2; // top half-width     ≈0.339
+    const halfAt = (t) => halfBot + (halfTop - halfBot) * t; // t:0=bottom → 1=top
+    // Arrow slits: 品字形 (one up-center, two down-left/right) on each tapered face.
     const slitMat = new THREE.MeshStandardMaterial({ color: '#1f1710', roughness: 0.95, metalness: 0 });
     slitMat.userData.season = true;
     const slitNS = new THREE.BoxGeometry(0.08, 0.1, 0.015);
     const slitEW = new THREE.BoxGeometry(0.015, 0.1, 0.08);
-    const slitUpperY = keepCY + 0.06, slitLowerY = keepCY - 0.06, slitOff = 0.12;
-    // L3 rim around L2 keep top: 4 low walls forming a closed ring platform.
+    const tU = 0.5, tD = 0.32; // slit heights (along the taper)
+    const yU = base + TOWER_H * tU, yD = base + TOWER_H * tD;
+    const hU = halfAt(tU), hD = halfAt(tD), slitOff = 0.1;
+    // Horizontal belt lines (砖缝/三层隔断): two thin rings at 1/3 and 2/3 up the taper.
+    const beltH = 0.03, beltT = 0.04;
+    // Crenellated rim platform on top.
     const rimW = 0.07, rimH = 0.1;
-    const topSide = KEEP_W;
+    const topSide = halfTop * 2;
     const rimNS = new THREE.BoxGeometry(topSide + rimW * 2, rimH, rimW);
     const rimEW = new THREE.BoxGeometry(rimW, rimH, topSide + rimW * 2);
-    const rimY = base + TOWER_BASE_H + KEEP_H + rimH / 2 - 0.02;
+    const rimY = base + TOWER_H + rimH / 2 - 0.02;
     const halfRim = (topSide + rimW * 2) / 2;
     const corners = [[cx - 2, cy - 2], [cx + 2, cy - 2], [cx - 2, cy + 2], [cx + 2, cy + 2]];
     for (const [tx, ty] of corners) {
-      addMesh(towerBaseGeo, towerMats, tx, base + TOWER_BASE_H / 2, ty);
-      addMesh(keepGeo, towerWallMat, tx, keepCY, ty);
+      addMesh(keepGeo, towerMats, tx, keepCY, ty);
+      // Two horizontal belt lines
+      for (const t of [0.34, 0.62]) {
+        const by = base + TOWER_H * t;
+        const hw = halfAt(t) + beltT / 2 + 0.005;
+        const sideLen = halfAt(t) * 2 + beltT;
+        addMesh(new THREE.BoxGeometry(sideLen, beltH, beltT), towerWallMat, tx, by, ty - hw);
+        addMesh(new THREE.BoxGeometry(sideLen, beltH, beltT), towerWallMat, tx, by, ty + hw);
+        addMesh(new THREE.BoxGeometry(beltT, beltH, sideLen), towerWallMat, tx - hw, by, ty);
+        addMesh(new THREE.BoxGeometry(beltT, beltH, sideLen), towerWallMat, tx + hw, by, ty);
+      }
       // 品字形 slits on N/S faces
-      addMesh(slitNS, slitMat, tx, slitUpperY, ty - halfK - 0.005);
-      addMesh(slitNS, slitMat, tx - slitOff, slitLowerY, ty - halfK - 0.005);
-      addMesh(slitNS, slitMat, tx + slitOff, slitLowerY, ty - halfK - 0.005);
-      addMesh(slitNS, slitMat, tx, slitUpperY, ty + halfK + 0.005);
-      addMesh(slitNS, slitMat, tx - slitOff, slitLowerY, ty + halfK + 0.005);
-      addMesh(slitNS, slitMat, tx + slitOff, slitLowerY, ty + halfK + 0.005);
+      addMesh(slitNS, slitMat, tx, yU, ty - hU - 0.005);
+      addMesh(slitNS, slitMat, tx - slitOff, yD, ty - hD - 0.005);
+      addMesh(slitNS, slitMat, tx + slitOff, yD, ty - hD - 0.005);
+      addMesh(slitNS, slitMat, tx, yU, ty + hU + 0.005);
+      addMesh(slitNS, slitMat, tx - slitOff, yD, ty + hD + 0.005);
+      addMesh(slitNS, slitMat, tx + slitOff, yD, ty + hD + 0.005);
       // 品字形 slits on E/W faces
-      addMesh(slitEW, slitMat, tx - halfK - 0.005, slitUpperY, ty);
-      addMesh(slitEW, slitMat, tx - halfK - 0.005, slitLowerY, ty - slitOff);
-      addMesh(slitEW, slitMat, tx - halfK - 0.005, slitLowerY, ty + slitOff);
-      addMesh(slitEW, slitMat, tx + halfK + 0.005, slitUpperY, ty);
-      addMesh(slitEW, slitMat, tx + halfK + 0.005, slitLowerY, ty - slitOff);
-      addMesh(slitEW, slitMat, tx + halfK + 0.005, slitLowerY, ty + slitOff);
-      // L3 rim
+      addMesh(slitEW, slitMat, tx - hU - 0.005, yU, ty);
+      addMesh(slitEW, slitMat, tx - hD - 0.005, yD, ty - slitOff);
+      addMesh(slitEW, slitMat, tx - hD - 0.005, yD, ty + slitOff);
+      addMesh(slitEW, slitMat, tx + hU + 0.005, yU, ty);
+      addMesh(slitEW, slitMat, tx + hD + 0.005, yD, ty - slitOff);
+      addMesh(slitEW, slitMat, tx + hD + 0.005, yD, ty + slitOff);
+      // Crenellated rim platform
       addMesh(rimNS, towerWallMat, tx, rimY, ty - halfRim + rimW / 2);
       addMesh(rimNS, towerWallMat, tx, rimY, ty + halfRim - rimW / 2);
       addMesh(rimEW, towerWallMat, tx - halfRim + rimW / 2, rimY, ty);
