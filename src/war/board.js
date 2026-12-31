@@ -390,7 +390,7 @@ export function makeBoard(wv) {
     }
     // Four corner towers: ONE continuous tapered square keep (下宽上窄一体四棱台, not stacked boxes),
     // with horizontal belt lines (砖缝/三层隔断) and a crenellated rim platform on top.
-    const TOWER_H = 0.62;
+    const TOWER_H = 1.0;
     const BOT_R = 0.7, TOP_R = 0.48; // 4-segment cylinder, rotateY(45°) = square cross-section
     const keepGeo = new THREE.CylinderGeometry(TOP_R, BOT_R, TOWER_H, 4, 1, false);
     keepGeo.rotateY(Math.PI / 4);
