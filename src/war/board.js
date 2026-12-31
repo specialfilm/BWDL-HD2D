@@ -388,37 +388,52 @@ export function makeBoard(wv) {
       addMesh(merlonEW, wallMat, cx + 2 - e, merlonTop, cy + pz);
       addMesh(merlonEW, wallMat, cx + 2 + e, merlonTop, cy + pz);
     }
-    // Four corner towers: wide base → overhanging platform → upper keep, all brick texture.
+    // Four corner towers: base → platform → tapered square keep (下宽上窄) → continuous crenellated rim.
     const towerBaseGeo = new THREE.BoxGeometry(TOWER_BASE_W, WALL_H, TOWER_BASE_W);
     const platformGeo = new THREE.BoxGeometry(TOWER_PLATFORM_W, TOWER_PLATFORM_H, TOWER_PLATFORM_W);
-    const keepGeo = new THREE.BoxGeometry(TOWER_KEEP_W, TOWER_KEEP_H, TOWER_KEEP_W);
-    const keepMerlonNS = new THREE.BoxGeometry(MERLON_W * 0.9, MERLON_H * 0.9, MERLON_D * 0.9);
-    const keepMerlonEW = new THREE.BoxGeometry(MERLON_D * 0.9, MERLON_H * 0.9, MERLON_W * 0.9);
-    // Arrow slits (瞭望口/射箭口): dark recessed rectangles on all four faces of each keep.
+    // Tapered square keep: 4-segment cylinder rotated 45° = square cross-section, top narrower than bottom.
+    const KEEP_BOT_R = 0.42, KEEP_TOP_R = 0.34, KEEP_H = TOWER_KEEP_H;
+    const keepGeo = new THREE.CylinderGeometry(KEEP_TOP_R, KEEP_BOT_R, KEEP_H, 4, 1, false);
+    keepGeo.rotateY(Math.PI / 4);
+    const keepCY = base + WALL_H + TOWER_PLATFORM_H + KEEP_H / 2 - 0.01;
+    const halfMid = (KEEP_BOT_R + KEEP_TOP_R) / 2 * Math.SQRT2 / 2; // half-width at keep mid-height ≈ 0.27
+    // Arrow slits: 3 per face in 品字形 (one up-center, two down-left/right).
     const slitMat = new THREE.MeshStandardMaterial({ color: '#1f1710', roughness: 0.95, metalness: 0 });
     slitMat.userData.season = true;
-    const slitNS = new THREE.BoxGeometry(0.16, 0.12, 0.02);
-    const slitEW = new THREE.BoxGeometry(0.02, 0.12, 0.16);
-    const keepCY = base + WALL_H + TOWER_PLATFORM_H + TOWER_KEEP_H / 2 - 0.01;
-    const slitY = keepCY - 0.02, halfK = TOWER_KEEP_W / 2 + 0.005;
+    const slitNS = new THREE.BoxGeometry(0.07, 0.09, 0.015);
+    const slitEW = new THREE.BoxGeometry(0.015, 0.09, 0.07);
+    const slitUpperY = keepCY + 0.06, slitLowerY = keepCY - 0.07, slitOff = 0.1;
+    // Continuous crenellated rim around keep top: 4 low walls forming a closed ring (not 4 separate blocks).
+    const rimW = 0.07, rimH = 0.1;
+    const topSide = KEEP_TOP_R * Math.SQRT2;
+    const rimNS = new THREE.BoxGeometry(topSide + rimW * 2, rimH, rimW);
+    const rimEW = new THREE.BoxGeometry(rimW, rimH, topSide + rimW * 2);
+    const rimY = base + WALL_H + TOWER_PLATFORM_H + KEEP_H + rimH / 2 - 0.02;
+    const halfRim = (topSide + rimW * 2) / 2;
     const corners = [[cx - 2, cy - 2], [cx + 2, cy - 2], [cx - 2, cy + 2], [cx + 2, cy + 2]];
     for (const [tx, ty] of corners) {
       addMesh(towerBaseGeo, towerMats, tx, base + WALL_H / 2, ty);
       addMesh(platformGeo, towerMats, tx, base + WALL_H + TOWER_PLATFORM_H / 2 - 0.01, ty);
-      addMesh(keepGeo, towerMats, tx, keepCY, ty);
-      addMesh(slitNS, slitMat, tx, slitY, ty - halfK);
-      addMesh(slitNS, slitMat, tx, slitY, ty + halfK);
-      addMesh(slitEW, slitMat, tx - halfK, slitY, ty);
-      addMesh(slitEW, slitMat, tx + halfK, slitY, ty);
-      const kt = base + TOWER_H + MERLON_H * 0.45 - 0.02;
-      for (const px of [-0.22, 0.22]) {
-        addMesh(keepMerlonNS, wallMat, tx + px, kt, ty - 0.28);
-        addMesh(keepMerlonNS, wallMat, tx + px, kt, ty + 0.28);
-      }
-      for (const pz of [-0.22, 0.22]) {
-        addMesh(keepMerlonEW, wallMat, tx - 0.28, kt, ty + pz);
-        addMesh(keepMerlonEW, wallMat, tx + 0.28, kt, ty + pz);
-      }
+      addMesh(keepGeo, towerWallMat, tx, keepCY, ty);
+      // 品字形 slits on N/S faces
+      addMesh(slitNS, slitMat, tx, slitUpperY, ty - halfMid - 0.005);
+      addMesh(slitNS, slitMat, tx - slitOff, slitLowerY, ty - halfMid - 0.005);
+      addMesh(slitNS, slitMat, tx + slitOff, slitLowerY, ty - halfMid - 0.005);
+      addMesh(slitNS, slitMat, tx, slitUpperY, ty + halfMid + 0.005);
+      addMesh(slitNS, slitMat, tx - slitOff, slitLowerY, ty + halfMid + 0.005);
+      addMesh(slitNS, slitMat, tx + slitOff, slitLowerY, ty + halfMid + 0.005);
+      // 品字形 slits on E/W faces
+      addMesh(slitEW, slitMat, tx - halfMid - 0.005, slitUpperY, ty);
+      addMesh(slitEW, slitMat, tx - halfMid - 0.005, slitLowerY, ty - slitOff);
+      addMesh(slitEW, slitMat, tx - halfMid - 0.005, slitLowerY, ty + slitOff);
+      addMesh(slitEW, slitMat, tx + halfMid + 0.005, slitUpperY, ty);
+      addMesh(slitEW, slitMat, tx + halfMid + 0.005, slitLowerY, ty - slitOff);
+      addMesh(slitEW, slitMat, tx + halfMid + 0.005, slitLowerY, ty + slitOff);
+      // Continuous crenellated rim
+      addMesh(rimNS, towerWallMat, tx, rimY, ty - halfRim + rimW / 2);
+      addMesh(rimNS, towerWallMat, tx, rimY, ty + halfRim - rimW / 2);
+      addMesh(rimEW, towerWallMat, tx - halfRim + rimW / 2, rimY, ty);
+      addMesh(rimEW, towerWallMat, tx + halfRim - rimW / 2, rimY, ty);
     }
   }
   // Everything the dressing stood up (castle, villages, cottages, trees, rocks, grass) thins out in front of a general (src/seethrough.js):
