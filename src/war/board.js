@@ -388,32 +388,31 @@ export function makeBoard(wv) {
       addMesh(merlonEW, wallMat, cx + 2 - e, merlonTop, cy + pz);
       addMesh(merlonEW, wallMat, cx + 2 + e, merlonTop, cy + pz);
     }
-    // Four corner towers: base → platform → tapered square keep (下宽上窄) → continuous crenellated rim.
+    // Four corner towers: base plinth → continuous tapered square keep (下宽上窄一体梯形) → crenellated rim.
     const towerBaseGeo = new THREE.BoxGeometry(TOWER_BASE_W, WALL_H, TOWER_BASE_W);
-    const platformGeo = new THREE.BoxGeometry(TOWER_PLATFORM_W, TOWER_PLATFORM_H, TOWER_PLATFORM_W);
-    // Tapered square keep: 4-segment cylinder rotated 45° = square cross-section, top narrower than bottom.
-    const KEEP_BOT_R = 0.42, KEEP_TOP_R = 0.34, KEEP_H = TOWER_KEEP_H;
+    // Continuous tapered keep: 4-segment cylinder rotated 45° = square cross-section, wide bottom → narrow top.
+    // Bottom nearly matches base width so it reads as one sloped mass, not stacked blocks.
+    const KEEP_BOT_R = 0.6, KEEP_TOP_R = 0.46, KEEP_H = 0.55;
     const keepGeo = new THREE.CylinderGeometry(KEEP_TOP_R, KEEP_BOT_R, KEEP_H, 4, 1, false);
     keepGeo.rotateY(Math.PI / 4);
-    const keepCY = base + WALL_H + TOWER_PLATFORM_H + KEEP_H / 2 - 0.01;
-    const halfMid = (KEEP_BOT_R + KEEP_TOP_R) / 2 * Math.SQRT2 / 2; // half-width at keep mid-height ≈ 0.27
+    const keepCY = base + WALL_H + KEEP_H / 2 - 0.01;
+    const halfMid = (KEEP_BOT_R + KEEP_TOP_R) / 2 * Math.SQRT2 / 2; // half-width at keep mid-height
     // Arrow slits: 3 per face in 品字形 (one up-center, two down-left/right).
     const slitMat = new THREE.MeshStandardMaterial({ color: '#1f1710', roughness: 0.95, metalness: 0 });
     slitMat.userData.season = true;
     const slitNS = new THREE.BoxGeometry(0.07, 0.09, 0.015);
     const slitEW = new THREE.BoxGeometry(0.015, 0.09, 0.07);
-    const slitUpperY = keepCY + 0.06, slitLowerY = keepCY - 0.07, slitOff = 0.1;
-    // Continuous crenellated rim around keep top: 4 low walls forming a closed ring (not 4 separate blocks).
+    const slitUpperY = keepCY + 0.08, slitLowerY = keepCY - 0.09, slitOff = 0.11;
+    // Continuous crenellated rim around keep top: 4 low walls forming a closed ring platform.
     const rimW = 0.07, rimH = 0.1;
     const topSide = KEEP_TOP_R * Math.SQRT2;
     const rimNS = new THREE.BoxGeometry(topSide + rimW * 2, rimH, rimW);
     const rimEW = new THREE.BoxGeometry(rimW, rimH, topSide + rimW * 2);
-    const rimY = base + WALL_H + TOWER_PLATFORM_H + KEEP_H + rimH / 2 - 0.02;
+    const rimY = base + WALL_H + KEEP_H + rimH / 2 - 0.02;
     const halfRim = (topSide + rimW * 2) / 2;
     const corners = [[cx - 2, cy - 2], [cx + 2, cy - 2], [cx - 2, cy + 2], [cx + 2, cy + 2]];
     for (const [tx, ty] of corners) {
       addMesh(towerBaseGeo, towerMats, tx, base + WALL_H / 2, ty);
-      addMesh(platformGeo, towerMats, tx, base + WALL_H + TOWER_PLATFORM_H / 2 - 0.01, ty);
       addMesh(keepGeo, towerWallMat, tx, keepCY, ty);
       // 品字形 slits on N/S faces
       addMesh(slitNS, slitMat, tx, slitUpperY, ty - halfMid - 0.005);
