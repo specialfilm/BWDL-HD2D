@@ -390,6 +390,9 @@ export function makeBoard(wv) {
     }
     // Four corner towers: keep rises FROM the wall top (base + WALL_H = 0.65), not from ground.
     // Merlon top = 0.91. Arrow slits sit ABOVE merlon top, in the upper half of the keep.
+    // Corner plinths: the 4 wall runs leave a 1-cell gap at each corner (they don't meet), so each corner
+    // needs a solid 1×1 plinth from ground to wall-top, which the tapered keep then sits on.
+    const plinthGeo = new THREE.BoxGeometry(1, WALL_H, 1);
     const WALL_TOP = base + WALL_H;
     const TOWER_H = 0.75;
     const BOT_R = 0.62, TOP_R = 0.46; // 4-segment cylinder, rotateY(45°) = square cross-section
@@ -418,6 +421,7 @@ export function makeBoard(wv) {
     const halfRim = (topSide + rimW * 2) / 2;
     const corners = [[cx - 2, cy - 2], [cx + 2, cy - 2], [cx - 2, cy + 2], [cx + 2, cy + 2]];
     for (const [tx, ty] of corners) {
+      addMesh(plinthGeo, wallMats, tx, base + WALL_H / 2, ty);
       addMesh(keepGeo, towerMats, tx, keepCY, ty);
       // Two horizontal belt lines at 30% and 62% of keep height
       for (const t of [0.3, 0.62]) {
