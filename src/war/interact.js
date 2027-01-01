@@ -44,6 +44,7 @@ export function makeInteract(wv) {
     const hovered = hoveredFriendly();
     if (!force && hovered === hoverUnit) return;
     hoverUnit = hovered;
+
     ui.warUnit(panelView(panelInfo, hovered));
   }
   // the step ours is on, as ui.warUnit is told it (line 666's chain, unchanged)

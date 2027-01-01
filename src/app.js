@@ -1,4 +1,4 @@
-﻿// Game shell: renderer and screens (title → setup → strategy ⇄ war ⇄ cut-in), the HUD, and the
+// Game shell: renderer and screens (title → setup → strategy ⇄ war ⇄ cut-in), the HUD, and the
 // io bridge the rules core (core/game.js run loop) calls for events, AI turns, wars and the player turn.
 // lang.js first: in 繁體 it patches the page's text sinks before any module below writes to them.
 import { zh, toHans, lang, savedLang, setLang, LANGS, rawText } from './lang.js';
@@ -1075,7 +1075,7 @@ function padCycle(d) {
 let insetSig = '';
 // The foe's compare card is a transient strip floating over the bottom band (pointer-events: none): counting it would slide the board each time the pointer crosses an enemy.
 function frameWar() {
-  const bar = $('.warbar'), lows = $$('.unitpanel:not(.compare):not(.hover-card), .wardock').filter((e) => e.offsetParent);
+  const bar = $('.warbar'), lows = $$('.unitpanel:not(.compare), .wardock').filter((e) => e.offsetParent);
   const top = bar?.offsetParent ? bar.getBoundingClientRect().bottom : 0;
   // His commands in the card come and go with the step (the 计略 steps put them away): the board is fitted as if they were not there.
   const topOf = (e) => { const d = e.querySelector(':scope > .acts'); return e.getBoundingClientRect().top + (d?.childElementCount ? d.offsetHeight + 10 : 0); };
@@ -1120,7 +1120,7 @@ renderer.setAnimationLoop((t) => {
   if (mode === war) {
     warNav?.update(dt, { blocked: blocking() || dialogOpen() });
     warRoster?.update();
-    const wSig = `${innerWidth}x${innerHeight}:${document.body.classList.contains('cine') ? 1 : 0}:${war.flat ? 1 : 0}:${war.st.deploying ? 1 : 0}:${war.st.sel ? 1 : 0}:${document.querySelector('.unitpanel:not(.compare):not(.hover-card)') ? 1 : 0}:${document.querySelector('.wardock') ? 1 : 0}:${document.querySelector('.warbar') ? 1 : 0}`;
+    const wSig = `${innerWidth}x${innerHeight}:${document.body.classList.contains('cine') ? 1 : 0}:${war.flat ? 1 : 0}:${war.st.deploying ? 1 : 0}:${war.st.sel ? 1 : 0}:${document.querySelector('.unitpanel:not(.compare)') ? 1 : 0}:${document.querySelector('.wardock') ? 1 : 0}:${document.querySelector('.warbar') ? 1 : 0}`;
     if (wSig !== insetSig) { insetSig = wSig; frameWar(); }
   }
   if (mode === war && !war.flat) for (const el of $$('.unitacts')) el.place?.(false); // the 3D camera moves: the commands follow their general
