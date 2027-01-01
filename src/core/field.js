@@ -504,6 +504,7 @@ export class Field {
   // Terrain/adjacency gate `$AD80` plus distance <6; target null for 十面埋伏.
   legal(u, id, t) {
     const T = (v) => this.terr(v.x, v.y);
+    const onWall = (v) => this.isWallCell(v.x, v.y);
     if (isAreaStrategy(id)) {
       const available = id === 16
         ? u.id === 295 && hasEquipment(this.O(u.id), DEMON_DANCE_ID)
@@ -512,28 +513,28 @@ export class Field {
           : id === 21 ? isBansheeOwner(u.id) : isTyrandeOwner(u.id);
       return !!t?.area && available && u.side === this.human
         && this.inside(t.x, t.y) && this.dist(u, t) <= 5
-        && this.alive.some((e) => e.side !== u.side && this.dist(e, t) <= 1 && (id === 22 || T(e) !== CASTLE));
+        && this.alive.some((e) => e.side !== u.side && this.dist(e, t) <= 1 && (id === 22 || (T(e) !== CASTLE && !onWall(e))));
     }
     if (id === 11) return T(u) === FOREST && this.O(u.id).soldiers >= 100 && !this.ambush?.[u.side];
     if (!t || t.gone || t.side === u.side || this.dist(u, t) >= 6) return false;
     switch (id) {
-      case 0: return T(t) === FOREST || T(t) === PLAIN;
+      case 0: return (T(t) === FOREST || T(t) === PLAIN) && !onWall(t);
       case 1: case 2: case 3: return T(t) === FOREST || T(t) === MOUNT;
       case 4: return T(t) === RIVER;
       case 5: return t.commander;
-      case 6: return T(t) === CASTLE && this.adjacent(u, t);
+      case 6: return (T(t) === CASTLE || onWall(t)) && this.adjacent(u, t);
       case 7: return (T(t) === FOREST || T(t) === MOUNT) && this.enemyNeighbours(t).length > 0;
-      case 8: return T(t) !== CASTLE;
-      case 9: return (T(u) === MOUNT || T(u) === CASTLE) && this.adjacent(u, t) && T(t) !== CASTLE;
+      case 8: return T(t) !== CASTLE && !onWall(t);
+      case 9: return (T(u) === MOUNT || T(u) === CASTLE) && this.adjacent(u, t) && T(t) !== CASTLE && !onWall(t);
       case 10: case 12: return T(t) === RIVER && this.enemyNeighbours(t, (e) => T(e) === RIVER).length > 0;
       case 13: return T(u) === CASTLE && this.adjacent(u, t);
-      case 14: return T(t) !== CASTLE && this.enemyNeighbours(t, (e) => T(e) !== CASTLE).length > 0;
-      case 15: return T(t) !== RIVER && T(t) !== CASTLE;
+      case 14: return T(t) !== CASTLE && !onWall(t) && this.enemyNeighbours(t, (e) => T(e) !== CASTLE && !onWall(e)).length > 0;
+      case 15: return T(t) !== RIVER && T(t) !== CASTLE && !onWall(t);
       case 17: return this.dist(u, t) <= 5 && t.side !== u.side && !t.gone;
-      case 18: return (T(t) === FOREST || T(t) === MOUNT || T(t) === PLAIN)
+      case 18: return (T(t) === FOREST || T(t) === MOUNT || T(t) === PLAIN) && !onWall(t)
         && this.O(t.id).hp * 2 >= maxHp(data().officers[t.id], t.id);
       case 19: return this.wallSiege?.hp > 0 && u.side === 'att' && t.side === 'def' && t.commander && T(t) === CASTLE;
-      case 23: return isJainaOwner(u.id) && this.dist(u, t) <= 5 && t.side !== u.side && T(t) !== CASTLE
+      case 23: return isJainaOwner(u.id) && this.dist(u, t) <= 5 && t.side !== u.side && T(t) !== CASTLE && !onWall(t)
         && [FOREST, PLAIN, RIVER, MOUNT].includes(T(t));
     }
     return false;
@@ -548,8 +549,8 @@ export class Field {
     if (isAreaStrategy(id)) {
       if (this.targetCells(u, id).length) return null;
       const foes = this.side(u.side === 'att' ? 'def' : 'att').filter((e) => this.dist(u, e) <= 5);
-      return id !== 22 && foes.length && foes.every((e) => this.terr(e.x, e.y) === CASTLE)
-        ? `城内敌军不能受到${STRATS[id].name}攻击` : '5格内没有可攻击的3×3范围';
+      return id !== 22 && foes.length && foes.every((e) => this.terr(e.x, e.y) === CASTLE || this.isWallCell(e.x, e.y))
+        ? `城内/城上敌军不能受到${STRATS[id].name}攻击` : '5格内没有可攻击的3×3范围';
     }
     if (id === 19) {
       if (u.side !== 'att' || !(this.wallSiege?.hp > 0)) return '需开启城墙战';
@@ -651,7 +652,7 @@ export class Field {
     }
     if (id === 16) {
       for (const v of [...this.alive]) {
-        if (v.side === u.side || this.dist(v, t) > 1 || this.terr(v.x, v.y) === CASTLE || (data().officers[v.id].gender === 'female' && roll100(r) >= this.strategyChance(u, id, v))) continue;
+        if (v.side === u.side || this.dist(v, t) > 1 || this.terr(v.x, v.y) === CASTLE || this.isWallCell(v.x, v.y) || (data().officers[v.id].gender === 'female' && roll100(r) >= this.strategyChance(u, id, v))) continue;
         loss(v, Math.floor((warStat(a) * (14 + U(7))) / 10) + L() * 6);
       }
       this.checkCommanders();
@@ -661,7 +662,7 @@ export class Field {
       const effectList = id === 21 ? this.bansheeEffects : this.thunderEffects;
       const impact = id === 21 ? '遭女妖之嚎侵袭' : '遭雷击';
       for (const v of [...this.alive]) {
-        if (v.side === u.side || this.dist(v, t) > 1 || this.terr(v.x, v.y) === CASTLE || roll100(r) >= this.strategyChance(u, id, v)) continue;
+        if (v.side === u.side || this.dist(v, t) > 1 || this.terr(v.x, v.y) === CASTLE || this.isWallCell(v.x, v.y) || roll100(r) >= this.strategyChance(u, id, v)) continue;
         const damage = fireDamage(), dealt = loss(v, damage);
         if (dealt > 0) effectList.push({ u: v, caster: u.id, damage, rounds: 3 });
         lines[lines.length - 1] = `${nm(v)}${impact}，损兵 ${dealt}；之后3回合每回合再损兵 ${Math.floor(damage / 2)}`;
